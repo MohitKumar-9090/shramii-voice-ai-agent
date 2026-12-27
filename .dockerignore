@@ -1,0 +1,8 @@
+.git
+.env*
+.venv
+tmp
+frontend
+docs
+**/__pycache__
+*.mp4
