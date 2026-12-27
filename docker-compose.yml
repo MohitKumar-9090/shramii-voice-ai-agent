@@ -29,6 +29,7 @@ services:
       MONGODB_URI: mongodb://mongo:27017/
       CORS_ORIGIN: http://127.0.0.1:5173
       MODEL_NAME: ${MODEL_NAME:-}
+      MODEL_METHOD: ${MODEL_METHOD:-}
       MODEL_API_KEY: ${MODEL_API_KEY:-}
       MODEL_BASE_URL: ${MODEL_BASE_URL:-}
   web:

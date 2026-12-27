@@ -396,7 +396,7 @@ function Review({
                   aria-label="Resolution"
                   maxLength={240}
                   required
-                  pattern=".*\\S.*"
+                  pattern=".*\S.*"
                   placeholder="Resolution note"
                 />
                 <button className="primary" disabled={busy}>
@@ -619,3 +619,4 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+

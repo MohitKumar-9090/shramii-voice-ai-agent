@@ -130,3 +130,24 @@ def test_api_scenarios():
     assert len(client.post("/api/scenarios").json()) == 8
     assert client.post("/api/scenarios?case=5").json()[0]["passed"]
     assert client.post("/api/scenarios?case=0").status_code == 422
+
+
+@pytest.mark.parametrize("text", ["Do not cancel", "Confirm or cancel", "कैंसल मत करना"])
+def test_conflicting_instructions(text):
+    board = fixture()
+    assert run(Turn(visit_id=1, text=text), board)["handoff"]
+    assert board["visits"][0]["tech_id"] == 1
+
+
+def test_repair_question_cannot_borrow_a_price():
+    assert rag.answer("After inspection how much is the repair?")[0] is None
+    assert rag.answer("AC filter cleaning warranty?")[0] is None
+
+
+def test_day_after_tomorrow():
+    f = extract("Reschedule day after tomorrow at 4 pm", date(2026, 12, 28), False)
+    assert (f.preferred_date, f.preferred_slot, f.intent) == (
+        date(2026, 12, 29),
+        16,
+        "reschedule",
+    )

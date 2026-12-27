@@ -100,7 +100,7 @@ def parse_time(s):
     if not matches:
         matches = re.findall(r"(?<![\d:-])([01]?\d|2[0-3]):(00)()(?=\D|$)", s)
     if len(matches) != 1 or re.search(
-        r"\d:(?!00)\d\d|maybe|after lunch|sometime|around|कभी|शायद|baad|ke bad|के बाद|before |after ",
+        r"\d:(?!00)\d\d|maybe|after lunch|sometime|around|कभी|शायद|baad|ke bad|के बाद|before |after (?!tomorrow)",
         s,
     ):
         return None
@@ -119,7 +119,7 @@ def parse_time(s):
 
 
 def local_extract(text: str, tomorrow: date) -> Facts:
-    s = text.lower().strip()
+    s = text.lower().strip().replace("’", "'")
     found = lambda p: re.search(p, s)
     intent = risk(s)
     if not intent:
@@ -127,8 +127,11 @@ def local_extract(text: str, tomorrow: date) -> Facts:
             r"\?|how much|price|charge|cost|warranty|guarantee|what |when |can (?:i|you)|kitna|कितन|क्या |कब |how do|fee|policy|किन |कौन"
         ):
             intent = "question"
-        elif found(
-            r"maybe|after lunch|sometime|शायद|कभी|बाद|baad|around|not sure|morning or|either |before |after |(?:am|pm|बजे|baje) (?:or|या)|don't cancel|do not cancel"
+        elif (
+            found(r"\bcancel\b|रद्द|कैंसल")
+            and found(r"confirm|reschedule|पक्का|बदल|मत|नहीं|don't|do not")
+        ) or found(
+            r"maybe|after lunch|sometime|शायद|कभी|बाद|baad|around|not sure|morning or|either |before |after (?!tomorrow)|(?:am|pm|बजे|baje) (?:or|या)|don't cancel|do not cancel"
         ):
             intent = "unclear"
         elif found(r"reschedule|move (?:it|my)|बदल|badal|shift my|another day"):
@@ -233,7 +236,9 @@ def model():
         temperature=0,
         timeout=7,
         max_retries=1,
-    ).with_structured_output(Facts, method="function_calling")
+    ).with_structured_output(
+        Facts, method=os.getenv("MODEL_METHOD") or "function_calling"
+    )
 
 
 def extract(text, tomorrow, use_model=True):
@@ -243,7 +248,7 @@ def extract(text, tomorrow, use_model=True):
         use_model
         and os.getenv("MODEL_NAME")
         and exact.intent
-        not in {"urgent", "opt_out", "unavailable", "unclear", "question"}
+        not in {"urgent", "opt_out", "unavailable", "unclear", "question", "cancel"}
     ):
         predicted = Facts.model_validate((PROMPT | model()).invoke(data))
         # Never delegate a state change or infer a slot from ambiguous speech.
@@ -263,4 +268,3 @@ def extract(text, tomorrow, use_model=True):
         )
         | parser
     ).invoke(data)
-

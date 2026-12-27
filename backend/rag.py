@@ -60,6 +60,13 @@ def answer(query):
         )
     )
     # Require a topic match. A price word or appliance name alone never authorizes a quote.
+    if tokens & words(
+        "warranty guarantee refunds refund discounts discount insurance tax taxes"
+    ) or (
+        price
+        and tokens & words("repair repairs replace replacement parts labour compressor")
+    ):
+        return None, [d for d in hits if d["id"] == "KB-10"]
     allowed = [
         bool(
             tokens & words("inspection diagnostic assessment checking जांच जाँच निरीक्षण")
