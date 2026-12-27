@@ -1,0 +1,62 @@
+[
+  {
+    "id": "KB-01",
+    "title": "Inspection fee",
+    "terms": "inspection diagnostic assessment charge fee charges checking जांच जाँच फीस निरीक्षण",
+    "answer": "An inspection costs ₹299. Parts and repair labour require a separate quote."
+  },
+  {
+    "id": "KB-02",
+    "title": "AC filter cleaning",
+    "terms": "ac filter cleaning clean सफाई फिल्टर",
+    "answer": "AC filter cleaning alone costs ₹450 in this mock price list. It excludes parts."
+  },
+  {
+    "id": "KB-03",
+    "title": "Washer installation",
+    "terms": "washer washing machine installation install इंस्टॉलेशन",
+    "answer": "Standard washing machine installation costs ₹550, excluding accessories."
+  },
+  {
+    "id": "KB-04",
+    "title": "Service hours",
+    "terms": "hours opening availability available open slots timing timings time schedule समय बजे",
+    "answer": "Visits start at 09:00, 11:00, 14:00 and 16:00 IST, subject to technician availability."
+  },
+  {
+    "id": "KB-05",
+    "title": "Reschedule",
+    "terms": "reschedule move change shift बदल बदलना",
+    "answer": "Press 3, then provide the appliance, problem, landmark, new date and start time. We keep your current slot until a replacement is available."
+  },
+  {
+    "id": "KB-06",
+    "title": "Cancellation",
+    "terms": "cancel cancellation रद्द कैंसल",
+    "answer": "Press 2 to cancel. There is no cancellation fee before the visit."
+  },
+  {
+    "id": "KB-07",
+    "title": "Visit preparation",
+    "terms": "prepare preparation ready home present visit policy",
+    "answer": "Please arrange for an adult to be home and provide safe access to the appliance."
+  },
+  {
+    "id": "KB-08",
+    "title": "Supported appliances",
+    "terms": "categories appliances service support repair fridge refrigerator fan microwave geyser washer ac",
+    "answer": "We service refrigerators, fans, ACs, geysers, microwaves and washing machines."
+  },
+  {
+    "id": "KB-09",
+    "title": "Electrical safety",
+    "terms": "safety smoke burning spark hazard smell जलने धुआं",
+    "answer": "Stop using the appliance and stay clear. If there is smoke, fire or immediate danger, leave and contact local emergency services from safety."
+  },
+  {
+    "id": "KB-10",
+    "title": "Repair estimates",
+    "terms": "repair cost price estimate quote कितना खर्चा कीमत दाम",
+    "answer": "The final repair price is unknown until diagnosis. A person must review the request."
+  }
+]

@@ -1,6 +1,6 @@
 create schema dispatch;
 revoke all on schema dispatch from public;
-create role dispatch_app nologin;
+do $$ begin if not exists(select from pg_roles where rolname='dispatch_app') then create role dispatch_app nologin; end if; end $$;
 grant usage on schema dispatch to dispatch_app;
 set search_path = dispatch, public;
 create table customers(id int primary key, name text not null, area text not null);
@@ -62,3 +62,4 @@ grant insert,update(exported) on responses to dispatch_app;
 grant update(do_not_call) on preferences to dispatch_app;
 grant update(allocated_visit) on waitlist to dispatch_app;
 reset search_path;
+
