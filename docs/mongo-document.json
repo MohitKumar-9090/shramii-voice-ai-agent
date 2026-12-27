@@ -1,0 +1,86 @@
+{
+  "_id": "a7545664-4f7f-486a-9264-b5644adbd484",
+  "logs": [
+    {
+      "at": "2026-12-27T15:48:38.883135+00:00",
+      "next": "calling",
+      "node": "validate",
+      "reason": "Eligible for simulated contact."
+    },
+    {
+      "at": "2026-12-27T15:48:38.886143+00:00",
+      "next": "detail",
+      "node": "calling",
+      "reason": "Customer supplied free text."
+    },
+    {
+      "at": "2026-12-27T15:48:38.898130+00:00",
+      "next": "retrieval",
+      "node": "detail",
+      "reason": "Parsed intent: question."
+    },
+    {
+      "at": "2026-12-27T15:48:38.901134+00:00",
+      "next": "human",
+      "node": "retrieval",
+      "reason": "No verified answer in the service guide."
+    },
+    {
+      "at": "2026-12-27T15:48:38.905133+00:00",
+      "next": "persist",
+      "node": "human",
+      "reason": "Added to human review and paused automated contact."
+    },
+    {
+      "at": "2026-12-27T15:48:38.907138+00:00",
+      "next": "complete",
+      "node": "persist",
+      "reason": "Save booking, response and handoff together."
+    },
+    {
+      "at": "2026-12-27T15:48:38.907138+00:00",
+      "next": "end",
+      "node": "complete",
+      "reason": "Turn complete."
+    }
+  ],
+  "turn": {
+    "kind": "text",
+    "text": "How much will the repair cost?",
+    "event_id": "a7545664-4f7f-486a-9264-b5644adbd484",
+    "visit_id": 4
+  },
+  "action": "unknown",
+  "reason": "No verified answer in the service guide.",
+  "handoff": true,
+  "message": "I don’t have a verified answer. A coordinator will follow up.",
+  "sources": [
+    {
+      "id": "KB-10",
+      "score": 0.444,
+      "terms": "repair cost price estimate quote कितना खर्चा कीमत दाम",
+      "title": "Repair estimates",
+      "answer": "The final repair price is unknown until diagnosis. A person must review the request."
+    }
+  ],
+  "created_at": {
+    "$date": "2026-12-27T15:48:38.917Z"
+  },
+  "visit_id": 4,
+  "transcript": [
+    {
+      "customer": "How much is the inspection fee?",
+      "agent": "An inspection costs ₹299. Parts and repair labour require a separate quote.",
+      "time": {
+        "$date": "2026-12-27T15:48:32.714Z"
+      }
+    },
+    {
+      "customer": "How much will the repair cost?",
+      "agent": "I don’t have a verified answer. A coordinator will follow up.",
+      "time": {
+        "$date": "2026-12-27T15:48:38.917Z"
+      }
+    }
+  ]
+}

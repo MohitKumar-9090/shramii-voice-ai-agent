@@ -1,0 +1,774 @@
+[
+  {
+    "id": 1,
+    "name": "Invalid key",
+    "expected": "invalid",
+    "actual": "invalid",
+    "passed": true,
+    "events": [
+      {
+        "action": "invalid",
+        "reason": "Unrecognized keypad response.",
+        "message": "Invalid key. Press 1 to confirm tomorrow’s visit, 2 to cancel, 3 to reschedule.",
+        "handoff": false,
+        "turn": {
+          "visit_id": 1,
+          "event_id": "a34cbbe5-0d29-4219-b7da-45a8b208d12a",
+          "kind": "key",
+          "text": "7"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:11.995444+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "persist",
+            "reason": "Unrecognized keypad response.",
+            "at": "2026-12-27T15:45:11.995444+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:11.995444+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:11.995444+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:11.995444+00:00"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "No answer",
+    "expected": "retry",
+    "actual": "retry",
+    "passed": true,
+    "events": [
+      {
+        "action": "retry",
+        "reason": "No answer on attempt 1 of 3.",
+        "message": "No answer. Retry later.",
+        "handoff": false,
+        "turn": {
+          "visit_id": 1,
+          "event_id": "49137a95-ce3e-4d75-bc96-19592c9e5ab1",
+          "kind": "no_answer",
+          "text": ""
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:12.008685+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "persist",
+            "reason": "No answer on attempt 1 of 3.",
+            "at": "2026-12-27T15:45:12.008685+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.008685+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.008685+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.008685+00:00"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Change of mind",
+    "expected": "contradiction",
+    "actual": "contradiction",
+    "passed": true,
+    "events": [
+      {
+        "action": "collect",
+        "reason": "Required visit details are incomplete.",
+        "message": "Please share your appliance type, fault, nearby landmark, date, exact start time (09:00, 11:00, 14:00 or 16:00 IST).",
+        "details": {
+          "intent": "confirm",
+          "appliance": null,
+          "problem": null,
+          "landmark": null,
+          "preferred_date": null,
+          "preferred_slot": null,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "pending",
+          "missing": [
+            "appliance",
+            "problem",
+            "landmark",
+            "preferred_date",
+            "preferred_slot"
+          ],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "95886d0c-c5d0-4f3f-9947-fd07518f32ad",
+          "kind": "key",
+          "text": "1"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:12.011237+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Key 1 means confirm.",
+            "at": "2026-12-27T15:45:12.011237+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: confirm.",
+            "at": "2026-12-27T15:45:12.011237+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "Required visit details are incomplete.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.011237+00:00"
+      },
+      {
+        "action": "contradiction",
+        "reason": "Customer cannot be home. Confirmation withdrawn.",
+        "message": "I won’t confirm this visit. A coordinator will review the change.",
+        "details": {
+          "intent": "unavailable",
+          "appliance": null,
+          "problem": null,
+          "landmark": null,
+          "preferred_date": null,
+          "preferred_slot": null,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "review",
+          "missing": [
+            "appliance",
+            "problem",
+            "landmark",
+            "preferred_date",
+            "preferred_slot"
+          ],
+          "escalation_reason": "Customer cannot be home. Confirmation withdrawn."
+        },
+        "handoff": true,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "2db6b70b-d3c7-4f38-8ee6-447d5151e596",
+          "kind": "text",
+          "text": "Actually, I will not be home."
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: unavailable.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "human",
+            "reason": "Customer cannot be home. Confirmation withdrawn.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "human",
+            "next": "persist",
+            "reason": "Added to human review and paused automated contact.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.013245+00:00"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Unclear time",
+    "expected": "clarify",
+    "actual": "clarify",
+    "passed": true,
+    "events": [
+      {
+        "action": "clarify",
+        "reason": "Time or intent is ambiguous.",
+        "message": "Please specify a date and exact time. A coordinator will review the request.",
+        "details": {
+          "intent": "unclear",
+          "appliance": null,
+          "problem": null,
+          "landmark": null,
+          "preferred_date": null,
+          "preferred_slot": null,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "review",
+          "missing": [
+            "appliance",
+            "problem",
+            "landmark",
+            "preferred_date",
+            "preferred_slot"
+          ],
+          "escalation_reason": "Time or intent is ambiguous."
+        },
+        "handoff": true,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "b516fc1c-4329-467a-9f89-4bcf39ca5870",
+          "kind": "text",
+          "text": "Come sometime after lunch, maybe."
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-27T15:45:12.013245+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: unclear.",
+            "at": "2026-12-27T15:45:12.028269+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "human",
+            "reason": "Time or intent is ambiguous.",
+            "at": "2026-12-27T15:45:12.029271+00:00"
+          },
+          {
+            "node": "human",
+            "next": "persist",
+            "reason": "Added to human review and paused automated contact.",
+            "at": "2026-12-27T15:45:12.029271+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.030269+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.030269+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.013245+00:00"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Full window",
+    "expected": "full",
+    "actual": "full",
+    "passed": true,
+    "events": [
+      {
+        "action": "collect",
+        "reason": "Required visit details are incomplete.",
+        "message": "Please share your appliance type, fault, nearby landmark, date, exact start time (09:00, 11:00, 14:00 or 16:00 IST).",
+        "details": {
+          "intent": "reschedule",
+          "appliance": null,
+          "problem": null,
+          "landmark": null,
+          "preferred_date": null,
+          "preferred_slot": null,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "pending",
+          "missing": [
+            "appliance",
+            "problem",
+            "landmark",
+            "preferred_date",
+            "preferred_slot"
+          ],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "efb41ec7-a9ef-4b51-8290-7cac98186e98",
+          "kind": "key",
+          "text": "3"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:12.031230+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Key 3 means reschedule.",
+            "at": "2026-12-27T15:45:12.031230+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: reschedule.",
+            "at": "2026-12-27T15:45:12.031230+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "Required visit details are incomplete.",
+            "at": "2026-12-27T15:45:12.032781+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.032781+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.032781+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.031230+00:00"
+      },
+      {
+        "action": "full",
+        "reason": "No technician is free at that time. Original visit retained.",
+        "message": "That slot is unavailable. Try 2026-12-28 16:00 IST.",
+        "details": {
+          "intent": "details",
+          "appliance": null,
+          "problem": null,
+          "landmark": null,
+          "preferred_date": "2026-12-28",
+          "preferred_slot": null,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "pending",
+          "missing": [
+            "appliance",
+            "problem",
+            "landmark",
+            "preferred_slot"
+          ],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [
+          "2026-12-28 16:00"
+        ],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "0ad05836-fe17-453a-9a1e-ad0507415b38",
+          "kind": "text",
+          "text": "Tomorrow at 11 am"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:12.034829+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-27T15:45:12.034829+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: details.",
+            "at": "2026-12-27T15:45:12.037683+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "No technician is free at that time. Original visit retained.",
+            "at": "2026-12-27T15:45:12.037683+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.038691+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.038691+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.034829+00:00"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Burning smell",
+    "expected": "urgent",
+    "actual": "urgent",
+    "passed": true,
+    "events": [
+      {
+        "action": "urgent",
+        "reason": "Potential safety hazard requires immediate review.",
+        "message": "Stop using the appliance and stay clear. If there is smoke, fire or immediate danger, leave and contact local emergency services from safety. I’ve flagged this for immediate human review.",
+        "details": {
+          "intent": "urgent",
+          "appliance": null,
+          "problem": "There is a burning smell from the appliance",
+          "landmark": null,
+          "preferred_date": null,
+          "preferred_slot": null,
+          "urgency": "urgent",
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "review",
+          "missing": [
+            "appliance",
+            "landmark",
+            "preferred_date",
+            "preferred_slot"
+          ],
+          "escalation_reason": "Potential safety hazard requires immediate review."
+        },
+        "handoff": true,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "9354cf16-5235-4ff1-88b4-9312513f4168",
+          "kind": "text",
+          "text": "There is a burning smell from the appliance."
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Process inbound safety or consent notice.",
+            "at": "2026-12-27T15:45:12.039690+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: urgent.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "human",
+            "reason": "Potential safety hazard requires immediate review.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "human",
+            "next": "persist",
+            "reason": "Added to human review and paused automated contact.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.039690+00:00"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Unknown price",
+    "expected": "unknown",
+    "actual": "unknown",
+    "passed": true,
+    "events": [
+      {
+        "action": "unknown",
+        "reason": "No verified answer in the service guide.",
+        "message": "I don’t have a verified answer. A coordinator will follow up.",
+        "handoff": true,
+        "sources": [
+          {
+            "id": "KB-10",
+            "title": "Repair estimates",
+            "terms": "repair cost price estimate quote कितना खर्चा कीमत दाम",
+            "answer": "The final repair price is unknown until diagnosis. A person must review the request.",
+            "score": 0.444
+          }
+        ],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "4500ecb4-3a22-46f3-bb18-a89680b92ec7",
+          "kind": "text",
+          "text": "How much will the repair cost?"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "retrieval",
+            "reason": "Parsed intent: question.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "retrieval",
+            "next": "human",
+            "reason": "No verified answer in the service guide.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "human",
+            "next": "persist",
+            "reason": "Added to human review and paused automated contact.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.040690+00:00"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Withdraw consent",
+    "expected": "blocked",
+    "actual": "blocked",
+    "passed": true,
+    "events": [
+      {
+        "action": "opt_out",
+        "reason": "Customer withdrew automated call consent.",
+        "message": "Automated calls are disabled. Your booking is unchanged.",
+        "details": {
+          "intent": "opt_out",
+          "appliance": null,
+          "problem": null,
+          "landmark": null,
+          "preferred_date": null,
+          "preferred_slot": null,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "pending",
+          "missing": [],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "68b8c110-c227-4de8-9042-f35950fb767c",
+          "kind": "text",
+          "text": "Do not call me again."
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Process inbound safety or consent notice.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: opt_out.",
+            "at": "2026-12-27T15:45:12.040690+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "Customer withdrew automated call consent.",
+            "at": "2026-12-27T15:45:12.051819+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.051819+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.051819+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.040690+00:00"
+      },
+      {
+        "action": "blocked",
+        "reason": "Do-not-call preference enforced.",
+        "message": "Automated calls are disabled.",
+        "handoff": false,
+        "turn": {
+          "visit_id": 1,
+          "event_id": "7f64de2d-716f-4cd5-a178-e0fd7e97ed64",
+          "kind": "start",
+          "text": ""
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "persist",
+            "reason": "Do-not-call preference enforced.",
+            "at": "2026-12-27T15:45:12.051819+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Record in isolated scenario.",
+            "at": "2026-12-27T15:45:12.051819+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-27T15:45:12.051819+00:00"
+          }
+        ],
+        "created_at": "2026-12-27T15:45:12.051819+00:00"
+      }
+    ]
+  }
+]

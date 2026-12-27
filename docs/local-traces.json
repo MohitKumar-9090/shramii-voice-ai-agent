@@ -1,0 +1,205 @@
+{
+  "success": [
+    {
+      "action": "answer",
+      "reason": "Matched KB-01.",
+      "message": "An inspection costs ₹299. Parts and repair labour require a separate quote.",
+      "handoff": false,
+      "sources": [
+        {
+          "id": "KB-01",
+          "title": "Inspection fee",
+          "terms": "inspection diagnostic assessment charge fee charges checking जांच जाँच फीस निरीक्षण",
+          "answer": "An inspection costs ₹299. Parts and repair labour require a separate quote.",
+          "score": 0.426
+        }
+      ],
+      "turn": {
+        "visit_id": 1,
+        "event_id": "46e45a78-24d1-4204-ac56-82685180c13d",
+        "kind": "text",
+        "text": "How much is the inspection fee?"
+      },
+      "logs": [
+        {
+          "node": "validate",
+          "next": "calling",
+          "reason": "Eligible for simulated contact.",
+          "at": "2026-12-27T15:45:17.154028+00:00"
+        },
+        {
+          "node": "calling",
+          "next": "detail",
+          "reason": "Customer supplied free text.",
+          "at": "2026-12-27T15:45:17.155028+00:00"
+        },
+        {
+          "node": "detail",
+          "next": "retrieval",
+          "reason": "Parsed intent: question.",
+          "at": "2026-12-27T15:45:17.158027+00:00"
+        },
+        {
+          "node": "retrieval",
+          "next": "persist",
+          "reason": "Matched KB-01.",
+          "at": "2026-12-27T15:45:17.159042+00:00"
+        },
+        {
+          "node": "persist",
+          "next": "complete",
+          "reason": "Record in isolated scenario.",
+          "at": "2026-12-27T15:45:17.159994+00:00"
+        },
+        {
+          "node": "complete",
+          "next": "end",
+          "reason": "Turn complete.",
+          "at": "2026-12-27T15:45:17.159994+00:00"
+        }
+      ],
+      "created_at": "2026-12-27T15:45:17.154028+00:00"
+    },
+    {
+      "action": "collect",
+      "reason": "Required visit details are incomplete.",
+      "message": "Please share your appliance type, fault, nearby landmark, date, exact start time (09:00, 11:00, 14:00 or 16:00 IST).",
+      "details": {
+        "intent": "confirm",
+        "appliance": null,
+        "problem": null,
+        "landmark": null,
+        "preferred_date": null,
+        "preferred_slot": null,
+        "urgency": null,
+        "notes": null,
+        "customer_id": 1,
+        "visit_id": 1,
+        "confirmation_status": "pending",
+        "missing": [
+          "appliance",
+          "problem",
+          "landmark",
+          "preferred_date",
+          "preferred_slot"
+        ],
+        "escalation_reason": null
+      },
+      "handoff": false,
+      "alternatives": [],
+      "turn": {
+        "visit_id": 1,
+        "event_id": "eb156e92-6c3d-4cb5-bbdc-7f74ae191349",
+        "kind": "key",
+        "text": "1"
+      },
+      "logs": [
+        {
+          "node": "validate",
+          "next": "calling",
+          "reason": "Eligible for simulated contact.",
+          "at": "2026-12-27T15:45:17.163993+00:00"
+        },
+        {
+          "node": "calling",
+          "next": "detail",
+          "reason": "Key 1 means confirm.",
+          "at": "2026-12-27T15:45:17.163993+00:00"
+        },
+        {
+          "node": "detail",
+          "next": "decision",
+          "reason": "Parsed intent: confirm.",
+          "at": "2026-12-27T15:45:17.165033+00:00"
+        },
+        {
+          "node": "decision",
+          "next": "persist",
+          "reason": "Required visit details are incomplete.",
+          "at": "2026-12-27T15:45:17.166034+00:00"
+        },
+        {
+          "node": "persist",
+          "next": "complete",
+          "reason": "Record in isolated scenario.",
+          "at": "2026-12-27T15:45:17.167032+00:00"
+        },
+        {
+          "node": "complete",
+          "next": "end",
+          "reason": "Turn complete.",
+          "at": "2026-12-27T15:45:17.167032+00:00"
+        }
+      ],
+      "created_at": "2026-12-27T15:45:17.163993+00:00"
+    },
+    {
+      "action": "confirmed",
+      "reason": "All details supplied and the original slot is held.",
+      "message": "Your visit is confirmed for 2026-12-28 at 09:00 IST.",
+      "details": {
+        "intent": "details",
+        "appliance": "AC",
+        "problem": "AC not cooling",
+        "landmark": "Park",
+        "preferred_date": "2026-12-28",
+        "preferred_slot": 9,
+        "urgency": null,
+        "notes": null,
+        "customer_id": 1,
+        "visit_id": 1,
+        "confirmation_status": "confirmed",
+        "missing": [],
+        "escalation_reason": null
+      },
+      "handoff": false,
+      "alternatives": [],
+      "turn": {
+        "visit_id": 1,
+        "event_id": "0c52b891-97c9-46ae-9850-d0fbd0ec96db",
+        "kind": "text",
+        "text": "AC not cooling, near Park, tomorrow 9 am"
+      },
+      "logs": [
+        {
+          "node": "validate",
+          "next": "calling",
+          "reason": "Eligible for simulated contact.",
+          "at": "2026-12-27T15:45:17.170034+00:00"
+        },
+        {
+          "node": "calling",
+          "next": "detail",
+          "reason": "Customer supplied free text.",
+          "at": "2026-12-27T15:45:17.171032+00:00"
+        },
+        {
+          "node": "detail",
+          "next": "decision",
+          "reason": "Parsed intent: details.",
+          "at": "2026-12-27T15:45:17.176032+00:00"
+        },
+        {
+          "node": "decision",
+          "next": "persist",
+          "reason": "All details supplied and the original slot is held.",
+          "at": "2026-12-27T15:45:17.177037+00:00"
+        },
+        {
+          "node": "persist",
+          "next": "complete",
+          "reason": "Record in isolated scenario.",
+          "at": "2026-12-27T15:45:17.178034+00:00"
+        },
+        {
+          "node": "complete",
+          "next": "end",
+          "reason": "Turn complete.",
+          "at": "2026-12-27T15:45:17.178034+00:00"
+        }
+      ],
+      "created_at": "2026-12-27T15:45:17.170034+00:00"
+    }
+  ],
+  "failure": "UnknownVisit raised at validate for visit 999"
+}

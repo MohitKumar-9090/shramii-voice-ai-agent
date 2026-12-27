@@ -1,0 +1,90 @@
+[
+  {
+    "technician": "Dev Iyer",
+    "day": "2026-12-28",
+    "hour_ist": 9,
+    "customer": "Raj Sethi",
+    "status": "pending",
+    "visit": 12
+  },
+  {
+    "technician": "Dev Iyer",
+    "day": "2026-12-28",
+    "hour_ist": 11,
+    "customer": "Zoya Ali",
+    "status": "pending",
+    "visit": 6
+  },
+  {
+    "technician": "Dev Iyer",
+    "day": "2026-12-28",
+    "hour_ist": 14,
+    "customer": "Veer Patil",
+    "status": "pending",
+    "visit": 9
+  },
+  {
+    "technician": "Neel Kapoor",
+    "day": "2026-12-28",
+    "hour_ist": 9,
+    "customer": "Aanya Mehta",
+    "status": "confirmed",
+    "visit": 1
+  },
+  {
+    "technician": "Neel Kapoor",
+    "day": "2026-12-28",
+    "hour_ist": 11,
+    "customer": "Arjun Das",
+    "status": "review",
+    "visit": 4
+  },
+  {
+    "technician": "Neel Kapoor",
+    "day": "2026-12-28",
+    "hour_ist": 14,
+    "customer": "Ishaan Verma",
+    "status": "pending",
+    "visit": 7
+  },
+  {
+    "technician": "Neel Kapoor",
+    "day": "2026-12-28",
+    "hour_ist": 16,
+    "customer": "Anika Bose",
+    "status": "pending",
+    "visit": 10
+  },
+  {
+    "technician": "Tara Singh",
+    "day": "2026-12-28",
+    "hour_ist": 9,
+    "customer": "Rohan Sen",
+    "status": "pending",
+    "visit": 11
+  },
+  {
+    "technician": "Tara Singh",
+    "day": "2026-12-28",
+    "hour_ist": 11,
+    "customer": "Nisha Jain",
+    "status": "pending",
+    "visit": 5
+  },
+  {
+    "technician": "Tara Singh",
+    "day": "2026-12-28",
+    "hour_ist": 14,
+    "customer": "Kavya Roy",
+    "status": "pending",
+    "visit": 8
+  },
+  {
+    "technician": "Tara Singh",
+    "day": "2026-12-28",
+    "hour_ist": 16,
+    "customer": "Kabir Rao",
+    "status": "rescheduled",
+    "visit": 2
+  }
+]

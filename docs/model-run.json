@@ -1,0 +1,82 @@
+{
+  "runtime": "llama.cpp b13733",
+  "model": "Qwen2.5-0.5B-Instruct-Q4_K_M",
+  "input": "Confirm, AC not cooling, near Park, tomorrow 9 am",
+  "model_output": {
+    "intent": "confirm",
+    "appliance": "AC",
+    "problem": "not cooling",
+    "landmark": "near Park",
+    "preferred_date": "9999-12-28",
+    "preferred_slot": null,
+    "urgency": "urgent",
+    "notes": "AC not cooling near Park, tomorrow 9 am"
+  },
+  "validated_graph_result": {
+    "action": "confirmed",
+    "reason": "All details supplied and the original slot is held.",
+    "message": "Your visit is confirmed for 2026-12-28 at 09:00 IST.",
+    "details": {
+      "intent": "confirm",
+      "appliance": "AC",
+      "problem": "AC not cooling",
+      "landmark": "Park",
+      "preferred_date": "2026-12-28",
+      "preferred_slot": 9,
+      "urgency": null,
+      "notes": null,
+      "customer_id": 1,
+      "visit_id": 1,
+      "confirmation_status": "confirmed",
+      "missing": [],
+      "escalation_reason": null
+    },
+    "handoff": false,
+    "alternatives": [],
+    "turn": {
+      "visit_id": 1,
+      "event_id": "d7c6caa6-15dd-4834-9d4a-37c0a99f4929",
+      "kind": "text",
+      "text": "Confirm, AC not cooling, near Park, tomorrow 9 am"
+    },
+    "logs": [
+      {
+        "node": "validate",
+        "next": "calling",
+        "reason": "Eligible for simulated contact.",
+        "at": "2026-12-27T15:51:42.566218+00:00"
+      },
+      {
+        "node": "calling",
+        "next": "detail",
+        "reason": "Customer supplied free text.",
+        "at": "2026-12-27T15:51:42.566218+00:00"
+      },
+      {
+        "node": "detail",
+        "next": "decision",
+        "reason": "Parsed intent: confirm.",
+        "at": "2026-12-27T15:51:47.801075+00:00"
+      },
+      {
+        "node": "decision",
+        "next": "persist",
+        "reason": "All details supplied and the original slot is held.",
+        "at": "2026-12-27T15:51:47.803081+00:00"
+      },
+      {
+        "node": "persist",
+        "next": "complete",
+        "reason": "Record in isolated scenario.",
+        "at": "2026-12-27T15:51:47.803081+00:00"
+      },
+      {
+        "node": "complete",
+        "next": "end",
+        "reason": "Turn complete.",
+        "at": "2026-12-27T15:51:47.803081+00:00"
+      }
+    ],
+    "created_at": "2026-12-27T15:51:42.566218+00:00"
+  }
+}
