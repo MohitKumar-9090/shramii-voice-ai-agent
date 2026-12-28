@@ -48,12 +48,12 @@ def classify(text: str) -> str:
     if priority:
         return priority
     if re.search(
-        r"\?|how (?:much|do|can)|price|charge|cost|warranty|guarantee|\b(?:what|when|where|can i|if i can|if i cancel|whether|can you|may i|could i|is there|is it|do you)\b|kitna|कितन|क्या |कब |fee|policy|किन |कौन",
+        r"\?|how (?:much|do|can)|price|charge|cost|warranty|guarantee|\b(?:what|when|where|can i|if i can|if i cancel|whether|can you|may i|could i|is there|is it|do you)\b|kitn[aei]|kharcha|shulk|शुल्क|कीमत|खर्च|कितन|क्या |कब |fee|policy|किन |कौन",
         text,
     ):
         return "question"
-    cancel = re.search(r"\bcancel\b|रद्द|कैंसल", text)
-    confirm = re.search(r"\b(?:confirm|yes|haan)\b|पक्का|हाँ|हां|कन्फर्म", text)
+    cancel = re.search(r"\bcancel\b|रद्द|कैंसल|कैंसिल", text)
+    confirm = re.search(r"\b(?:confirm|yes|haan|pakka)\b|पक्का|हाँ|हां|कन्फर्म", text)
     move = re.search(r"reschedule|move (?:it|my)|बदल|badal|shift my|another day", text)
     negated = re.search(
         r"\b(?:no|not|don't|never) (?:want to )?(?:cancel|move|reschedule|confirm|shift)\b|मत (?:कर|बदल)",

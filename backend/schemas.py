@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Turn(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(extra="forbid")
     visit_id: int = Field(gt=0, strict=True, le=2147483647)
     event_id: UUID = Field(default_factory=uuid4)
     kind: Literal["start", "key", "text", "no_answer"] = "text"
@@ -19,7 +19,7 @@ class Turn(BaseModel):
     def validate_input(self) -> Self:
         if "\x00" in self.text:
             raise ValueError("Invalid character in input")
-        if self.kind == "text" and not self.text:
+        if self.kind == "text" and not self.text.strip():
             raise ValueError("Enter a customer reply")
         if self.kind == "key" and not re.fullmatch(r"[0-9*#]", self.text):
             raise ValueError("One keypad digit required")

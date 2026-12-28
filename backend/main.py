@@ -17,7 +17,7 @@ from .schemas import Resolution, Session, Turn
 
 app = FastAPI(
     title="Shramii repair dispatch",
-    version="1.1.0",
+    version="1.2.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
     redoc_url=None,
@@ -132,7 +132,7 @@ def queue():
 @app.get("/api/knowledge")
 def knowledge(q: str = Query("", max_length=150)):
     if not q.strip():
-        return {"sources": rag.DOCS}
+        return {"sources": [rag.public_source(doc) for doc in rag.DOCS]}
     hits = rag.search(q)
     answer, sources = rag.answer(q, hits)
     return {"answer": answer, "sources": sources or hits, "handoff": answer is None}

@@ -1,16 +1,76 @@
 """Pure scheduling rules shared by live calls and isolated scenario runs."""
 
+from datetime import date
+
 from .calling import MENU
 from .rag import SAFETY
 from .schemas import Board, Details, Facts, Visit, Window
 
 NEEDED = {
-    "appliance": "appliance type",
-    "problem": "fault",
-    "landmark": "nearby landmark",
-    "preferred_date": "date",
-    "preferred_slot": "exact start time (09:00, 11:00, 14:00 or 16:00 IST)",
+    "appliance": "the appliance type",
+    "problem": "a description of the problem",
+    "landmark": "a nearby landmark",
+    "preferred_date": "your preferred date",
+    "preferred_slot": "the exact start time",
 }
+
+
+def join_choices(items: list[str], conjunction: str) -> str:
+    if len(items) < 2:
+        return items[0]
+    return ", ".join(items[:-1]) + " " + conjunction + " " + items[-1]
+
+
+def request_details(missing: list[str]) -> str:
+    if len(missing) > 1:
+        fields = [NEEDED[field] for field in missing]
+        return "Please share " + join_choices(fields, "and") + "."
+    return {
+        "problem": "What problem are you having with the appliance?",
+        "appliance": "Which appliance needs a repair?",
+        "landmark": "What landmark is near your address?",
+        "preferred_slot": "What time works for you? Visits start at 9 AM, 11 AM, 2 PM or 4 PM IST.",
+        "preferred_date": "What date would you prefer?",
+    }[missing[0]]
+
+
+def appointment(day: str, hour: int) -> str:
+    booked = date.fromisoformat(day)
+    weekday = (
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    )[booked.weekday()]
+    month = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ][booked.month - 1]
+    return f"{weekday}, {booked.day} {month} at {hour % 12 or 12}:00 {'AM' if hour < 12 else 'PM'}"
+
+
+def suggest_time(choices: list[str]) -> str:
+    if not choices:
+        return "That time is fully booked. We’ll keep your current visit while a coordinator looks for another time."
+    options = [appointment(value[:10], int(value[11:13])) for value in choices]
+    return (
+        "That time is fully booked. Would "
+        + join_choices(options, "or")
+        + " IST work for you? Your current booking is still in place."
+    )
 
 
 def free(board: Board, day: str | None = None) -> list[Window]:
@@ -127,7 +187,7 @@ def decide(board: Board, visit: Visit, facts: Facts) -> dict:
         return result(
             "opt_out",
             "Customer withdrew automated call consent.",
-            "Automated calls are disabled. Your booking is unchanged.",
+            "We’ll stop automated calls to you. Your booking hasn’t changed.",
         )
     if intent == "cancel":
         visit.update(
@@ -142,7 +202,7 @@ def decide(board: Board, visit: Visit, facts: Facts) -> dict:
         return result(
             "contradiction",
             "Customer cannot be home. Confirmation withdrawn.",
-            "I won’t confirm this visit. A coordinator will review the change.",
+            "Thanks for letting us know. A coordinator will help you arrange another time.",
             True,
         )
     if intent == "unclear":
@@ -150,7 +210,7 @@ def decide(board: Board, visit: Visit, facts: Facts) -> dict:
         return result(
             "clarify",
             "Time or intent is ambiguous.",
-            "Please specify a date and exact time. A coordinator will review the request.",
+            "A coordinator will check the date and exact time with you before we make any changes.",
             True,
         )
     if intent in ("reschedule", "confirm"):
@@ -172,22 +232,17 @@ def decide(board: Board, visit: Visit, facts: Facts) -> dict:
         return result(
             "full",
             "No technician is free at that time. Original visit retained.",
-            "That slot is unavailable. "
-            + (
-                "Try " + ", ".join(choices) + " IST."
-                if choices
-                else "A coordinator will help."
-            ),
+            suggest_time(choices),
             not choices,
             choices,
         )
-    missing = [value for key, value in NEEDED.items() if getattr(details, key) is None]
+    missing = [key for key in NEEDED if getattr(details, key) is None]
     if not visit["pending_intent"]:
         if not facts.model_dump(exclude={"intent"}, exclude_none=True):
             return result(
                 "review",
                 "Could not identify the request.",
-                "I’ll pass this to a coordinator for clarification.",
+                "I’m not sure I understood. A coordinator will follow up with you.",
                 True,
             )
         return result("collect", "No confirmation or change authorized.", MENU)
@@ -195,7 +250,7 @@ def decide(board: Board, visit: Visit, facts: Facts) -> dict:
         return result(
             "collect",
             "Required visit details are incomplete.",
-            "Please share your " + ", ".join(missing) + ".",
+            request_details(missing),
         )
     if visit["pending_intent"] == "reschedule" and not changed:
         return result(
@@ -210,7 +265,7 @@ def decide(board: Board, visit: Visit, facts: Facts) -> dict:
             return result(
                 "collect",
                 "Preferred window differs from the original booking.",
-                f"To move the booking, please repeat {target} {slot:02}:00.",
+                f"That’s a different time from your booking. To confirm the change to {appointment(target, slot)} IST, please repeat the date and time.",
             )
         assert chosen is not None
         visit.update(chosen, status="rescheduled", pending_intent=None)
@@ -221,5 +276,5 @@ def decide(board: Board, visit: Visit, facts: Facts) -> dict:
     return result(
         visit["status"],
         reason,
-        f"Your visit is {visit['status']} for {target} at {slot:02}:00 IST.",
+        f"Your visit is {visit['status']} for {appointment(target, slot)} IST.",
     )

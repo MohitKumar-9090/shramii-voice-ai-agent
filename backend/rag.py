@@ -45,12 +45,16 @@ embedding = Tfidf(corpus)
 vectors = embedding.embed_documents(corpus)
 
 
+def public_source(doc: dict) -> dict:
+    return {field: doc[field] for field in ("id", "title", "answer")}
+
+
 @traceable(run_type="retriever", name="Service policies")
 def search(query: str) -> list[dict]:
     q = embedding.embed_query(query)
     scores = [sum(a * b for a, b in zip(q, v)) for v in vectors]
     return [
-        {**DOCS[i], "score": round(scores[i], 3)}
+        {**public_source(DOCS[i]), "score": round(scores[i], 3)}
         for i in sorted(range(len(scores)), key=scores.__getitem__, reverse=True)
         if scores[i] > 0
     ][:3]
@@ -63,20 +67,24 @@ def answer(query: str, hits: list[dict] | None = None) -> tuple[str | None, list
     price = bool(
         tokens
         & words(
-            "price cost charge charges fee much quote estimate kitna कितना कीमत खर्चा दाम कितने"
+            "price cost charge charges fee much quote estimate kitna kitni kharcha shulk कितना कितनी कीमत खर्चा खर्च दाम कितने शुल्क"
         )
     )
     # Require a topic match. A price word or appliance name alone never authorizes a quote.
     if tokens & words(
         "warranty guarantee refunds refund discounts discount insurance tax taxes"
-    ) or (
-        price
-        and tokens & words("repair repairs replace replacement parts labour compressor")
+    ):
+        return None, []
+    if price and tokens & words(
+        "repair repairs replace replacement parts labour compressor मरम्मत रिपेयर marammat"
     ):
         return None, [d for d in hits if d["id"] == "KB-10"]
     supported = {
         "KB-01": bool(
-            tokens & words("inspection diagnostic assessment checking जांच जाँच निरीक्षण")
+            tokens
+            & words(
+                "inspection diagnostic assessment checking जांच जाँच निरीक्षण jaanch janch"
+            )
         ),
         "KB-02": {"ac", "filter"} <= tokens and bool(tokens & {"clean", "cleaning"}),
         "KB-03": bool(tokens & {"washer", "washing"})
@@ -95,4 +103,4 @@ def answer(query: str, hits: list[dict] | None = None) -> tuple[str | None, list
     for hit in hits:
         if supported.get(hit["id"]) and hit["score"] >= 0.16:
             return hit["answer"], [hit]
-    return None, [hit for hit in hits if hit["id"] == "KB-10"]
+    return None, []

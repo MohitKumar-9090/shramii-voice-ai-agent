@@ -115,8 +115,8 @@ def details(state: State, runtime: Runtime[Context]):
             "detail",
             {
                 "action": "error",
-                "reason": "Extraction failed validation or the model is unavailable.",
-                "message": "I could not verify those details. A coordinator will help.",
+                "reason": "The customer’s visit details could not be verified.",
+                "message": "I couldn’t verify those details. A coordinator will follow up with you.",
                 "handoff": True,
             },
         )
@@ -135,8 +135,8 @@ def retrieve(state: State):
             "retrieval",
             {
                 "action": "error",
-                "reason": "Knowledge search failed.",
-                "message": "Search is unavailable. A coordinator will follow up.",
+                "reason": "The service guide was unavailable.",
+                "message": "I can’t check that right now. A coordinator will follow up with you.",
                 "handoff": True,
             },
         )
@@ -146,8 +146,12 @@ def retrieve(state: State):
             "retrieval",
             {
                 "action": "unknown",
-                "reason": "No verified answer in the service guide.",
-                "message": "I don’t have a verified answer. A coordinator will follow up.",
+                "reason": "The service guide does not cover the customer’s question.",
+                "message": (
+                    sources[0]["answer"] + " A coordinator will follow up with you."
+                    if sources
+                    else "I don’t have a reliable answer to that question. A coordinator will follow up with you."
+                ),
                 "handoff": True,
                 "sources": sources,
             },
