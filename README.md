@@ -1,8 +1,10 @@
 # Shramii Voice AI Agent
 
-[Live demo](https://shramii-voice-ai-agent-xi.vercel.app) · [API reference](https://shramii-voice-ai-agent-xi.vercel.app/api/docs) · [Three-minute walkthrough](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/tag/v1.2.0) · [CI](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/actions)
+[Live demo](https://shramii-voice-ai-agent-xi.vercel.app) · [API reference](https://shramii-voice-ai-agent-xi.vercel.app/api/docs) · [Narrated demo (MP4, 3 minutes)](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/download/v1.2.0/Shramii-Demo-Final.mp4) · [CI](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/actions)
 
-Shramii simulates calls to confirm, change or cancel appliance repair visits. Ten fictional reservations occupy twelve two-hour windows across three technicians. Four customers are waiting. Times use Asia/Kolkata.
+Shramii simulates calls to confirm, change or cancel appliance repair visits. Ten of twelve two-hour windows are booked across three technicians. Four customers are waiting. Times use Asia/Kolkata.
+
+The [walkthrough transcript](docs/demo-script.md) follows a visit from the call simulator to the database records and all eight test results. [English subtitles](docs/demo.srt) are also available separately.
 
 Open **Call simulator**, choose Aanya and start the call. Press **1** and enter `My AC is not cooling. I live near the temple. Tomorrow at 9 AM works for me.` Then ask for the inspection fee and the total repair cost. The agent cites the inspection policy and sends the repair estimate to **Human review**.
 

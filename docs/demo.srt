@@ -1,119 +1,173 @@
 1
-00:00:00,000 --> 00:00:05,000
-Shramii  /  Voice AI for repair visits
-Mohit Kumar   •   FastAPI, LangGraph and React
+00:00:00,290 --> 00:00:02,160
+Hi, I’m Mohit Kumar.
 
 2
-00:00:05,000 --> 00:00:12,000
-Ten bookings, three technicians, four waiting customers.
-The service needs to know who will be home tomorrow.
+00:00:02,170 --> 00:00:07,200
+I built Shramii, a voice AI agent
+that helps repair teams confirm visits.
 
 3
-00:00:12,000 --> 00:00:20,000
-Every booking occupies one two-hour window.
-An open window can go to a customer on the waiting list.
+00:00:07,220 --> 00:00:11,030
+Tomorrow, three technicians have
+ten appointments between them.
 
 4
-00:00:20,000 --> 00:00:29,000
-LangGraph routes each turn through the agents.
-The workflow sends unclear or urgent requests to a coordinator.
+00:00:11,450 --> 00:00:16,200
+Four customers are waiting, and the only openings are at 4 PM.
 
 5
-00:00:29,000 --> 00:00:38,000
-Choose a fictional customer to begin.
-The simulation uses no real phone numbers.
+00:00:16,450 --> 00:00:19,680
+What happens if someone wants to change their time?
 
 6
-00:00:38,000 --> 00:00:48,000
-Calling agent  /  Start the simulated visit check.
-Press 1 to confirm, 2 to cancel or 3 to reschedule.
+00:00:20,190 --> 00:00:24,070
+LangGraph routes each reply through the workflow you see here.
 
 7
-00:00:48,000 --> 00:00:57,000
-The agent records the invalid key and repeats the choices.
-Pressing 1 starts the detail check.
+00:00:24,280 --> 00:00:29,300
+An optional LangChain model helps
+extract details from the conversation.
 
 8
-00:00:57,000 --> 00:01:05,000
-The customer describes the fault and confirms a time.
-The AC is not cooling. The visit is near the temple at 9 AM tomorrow.
+00:00:29,320 --> 00:00:32,750
+I’ll start with Aanya’s appointment in the customer list.
 
 9
-00:01:05,000 --> 00:01:11,000
-Diagnostics shows how the booking was confirmed.
-The conversation stays separate from the execution log.
+00:00:32,810 --> 00:00:38,100
+These are fictional customers, so I can
+simulate a call without dialing anyone.
 
 10
-00:01:11,000 --> 00:01:19,000
-Expand Structured JSON to check the extracted details.
-The requested time matches the original booking.
+00:00:38,120 --> 00:00:42,710
+I can type, use the microphone,
+or play back the agent’s response.
 
 11
-00:01:19,000 --> 00:01:27,000
-Decision agent  /  A second customer wants to move.
-All three technicians are booked at 11 AM.
+00:00:43,070 --> 00:00:48,150
+The Calling Agent offers three choices.
+Confirm, cancel, or reschedule.
 
 12
-00:01:27,000 --> 00:01:35,000
-The existing reservation stays in place until a move succeeds.
-The customer chooses 4 PM and supplies the missing details.
+00:00:48,300 --> 00:00:52,590
+Watch what happens when I press seven. It repeats the choices.
 
 13
-00:01:35,000 --> 00:01:41,000
-The move frees a 9 AM window.
-The first eligible waiting customer receives it.
+00:00:52,970 --> 00:00:57,870
+I’ll press one to confirm.
+Now the Detail Agent asks about the repair.
 
 14
-00:01:41,000 --> 00:01:50,000
-Pressing 2 cancels another visit.
-The next eligible customer fills the gap without a double booking.
+00:00:58,160 --> 00:01:02,320
+Aanya says her AC isn’t cooling. She lives near the temple.
 
 15
-00:01:50,000 --> 00:01:58,000
-Knowledge base  /  Ask about the inspection fee.
-The agent cites the inspection policy and the 299 rupee fee.
+00:01:02,330 --> 00:01:06,630
+She confirms tomorrow at 9 AM, and the booking turns green.
 
 16
-00:01:58,000 --> 00:02:05,000
-The final repair price is unknown.
-The system declines to guess and opens a review case.
+00:01:06,650 --> 00:01:10,880
+In Diagnostics, I can follow that decision step by step.
 
 17
-00:02:05,000 --> 00:02:15,000
-A coordinator can read the conversation and record a resolution.
-The booking can then return to confirmation.
+00:01:10,900 --> 00:01:14,350
+Here’s the structured JSON behind the confirmation.
 
 18
-00:02:15,000 --> 00:02:22,000
-PostgreSQL  /  The schema and tomorrow’s schedule query.
-The result is ordered by technician and start time.
+00:01:14,370 --> 00:01:18,760
+It captures the appliance, fault, landmark, date and time.
 
 19
-00:02:22,000 --> 00:02:28,000
-A unique key protects each technician, day and window.
-The availability constraint rejects unsupported start times.
+00:01:19,620 --> 00:01:22,590
+Now Kabir presses three to move his visit.
 
 20
-00:02:28,000 --> 00:02:34,000
-MongoDB  /  One saved handoff document.
-The query selects flagged turns with their transcripts and reasons.
+00:01:23,100 --> 00:01:27,020
+He wants 11 AM, but every technician is booked.
 
 21
-00:02:34,000 --> 00:02:40,000
-The same event ID connects the two databases.
-The document also records sources and the workflow path.
+00:01:27,420 --> 00:01:33,400
+The Decision Agent offers 4 PM and holds
+his original slot until he accepts.
 
 22
-00:02:40,000 --> 00:02:48,000
-Test center  /  Run all eight scenarios on separate test data.
-Compare the expected and actual decisions.
+00:01:33,420 --> 00:01:39,590
+That frees up 9 AM for Rohan, the first
+eligible customer on the waiting list.
 
 23
-00:02:48,000 --> 00:02:55,000
-Open a result to inspect the conversation and node log.
-A burning smell triggers immediate human review.
+00:01:40,240 --> 00:01:43,390
+Next, I’ll press two to cancel Diya’s visit.
 
 24
-00:02:55,000 --> 00:03:00,000
-All eight cases passed in this run.
-Hosted LangSmith links are pending. Local execution logs are available.
+00:01:44,440 --> 00:01:49,420
+Raj gets that opening. Now eleven
+of the twelve windows are booked.
+
+25
+00:01:50,150 --> 00:01:52,770
+Arjun asks about the inspection fee.
+
+26
+00:01:52,780 --> 00:01:56,370
+With RAG, the agent retrieves the inspection policy.
+
+27
+00:01:56,390 --> 00:01:59,410
+The fee is ₹299.
+
+28
+00:01:59,730 --> 00:02:05,280
+The total repair cost depends on an inspection,
+so the agent escalates the question.
+
+29
+00:02:05,330 --> 00:02:08,510
+A coordinator can read the entire exchange here.
+
+30
+00:02:08,890 --> 00:02:14,130
+I’ll resolve the case with a note that Arjun
+will get a quote after inspection.
+
+31
+00:02:15,200 --> 00:02:20,650
+Here’s the schedule in PostgreSQL,
+sorted by technician and start time.
+
+32
+00:02:20,910 --> 00:02:26,910
+A unique constraint prevents two customers
+from booking the same technician at the same time.
+
+33
+00:02:28,050 --> 00:02:32,680
+MongoDB stores the conversation
+and the reason for the handoff.
+
+34
+00:02:32,700 --> 00:02:36,060
+On the right, you can see the policy the agent used.
+
+35
+00:02:36,430 --> 00:02:40,910
+A shared event ID links the records across both databases.
+
+36
+00:02:40,920 --> 00:02:45,670
+Finally, I’ll run all eight required
+scenarios on separate test data.
+
+37
+00:02:45,690 --> 00:02:50,000
+Each row compares the expected
+decision with the actual result.
+
+38
+00:02:50,470 --> 00:02:56,030
+Here, a burning smell triggers safety
+guidance and an urgent referral to a person.
+
+39
+00:02:56,520 --> 00:02:59,800
+All eight scenarios passed. Thanks for watching.

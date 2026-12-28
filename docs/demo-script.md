@@ -1,33 +1,45 @@
-# Three-minute product walkthrough
+# Shramii Voice AI Agent
 
-The recording uses the local application with fictional customers and a fresh calendar. The English captions accompany the actions below.
+[Download the narrated walkthrough](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/download/v1.2.0/Shramii-Demo-Final.mp4) · [English subtitles](demo.srt)
 
-## 0:00–0:20 · Overview
+This three-minute demonstration uses fictional customers and a local calendar. The simulator places no real calls. The synthetic English narration uses Kokoro’s Michael voice.
 
-Ten customers have visits booked for tomorrow and four are waiting. Three technicians each have four two-hour windows. Both remaining openings are at 4 PM. A customer asking for 11 AM will need another option.
+## 0:00 · Visit planning
 
-## 0:20–0:42 · Finding a visit
+Hi, I’m Mohit Kumar. I built Shramii, a voice AI agent that helps repair teams confirm visits. Tomorrow, three technicians have ten appointments between them. Four customers are waiting, and the only openings are at 4 PM. What happens if someone wants to change their time?
 
-Open Diagnostics for an overview of the agent workflow. The React dashboard sends requests to FastAPI. LangGraph routes calls, questions and bookings to the appropriate step. Return to Customers and search for Aanya.
+## 0:20 · LangGraph and LangChain
 
-## 0:42–1:19 · Confirming a visit
+LangGraph routes each reply through the workflow you see here. An optional LangChain model helps extract details from the conversation.
 
-Start a call. Press 7 to hear the choices again, then press 1. Enter “My AC is not cooling. I live near the temple. Tomorrow at 9 AM works for me.”
+## 0:29 · Customer lookup
 
-The agent confirms the visit in English. The simulator shows the conversation and booking status. Open Diagnostics, select the latest turn and expand Structured JSON to see the appliance, fault, landmark and requested time. The execution log explains how the decision was made.
+I’ll start with Aanya’s appointment in the customer list. These are fictional customers, so I can simulate a call without dialing anyone.
 
-## 1:19–1:50 · Changing the calendar
+## 0:38 · Voice and text
 
-Select Kabir and press 3. Ask for 11 AM tomorrow. The agent offers 4 PM and holds the current slot. Enter “Fridge not cooling, near Green Park, tomorrow 4 pm”. Check the schedule for the new booking and the waiting customer who received the opening. Cancel Diya’s visit with 2 to see the next eligible customer move off the waiting list.
+I can type, use the microphone, or play back the agent’s response. The Calling Agent offers three choices. Confirm, cancel, or reschedule. Watch what happens when I press seven. It repeats the choices. I’ll press one to confirm. Now the Detail Agent asks about the repair. Aanya says her AC isn’t cooling. She lives near the temple. She confirms tomorrow at 9 AM, and the booking turns green.
 
-## 1:50–2:15 · Answering a question
+## 1:06 · Structured details
 
-Ask Arjun’s inspection fee question. The policy sets a fee of ₹299. Ask for the total repair cost. A technician needs to inspect the appliance first, so the agent opens a case. Review the conversation and record the next step.
+In Diagnostics, I can follow that decision step by step. Here’s the structured JSON behind the confirmation. It captures the appliance, fault, landmark, date and time.
 
-## 2:15–2:40 · Checking the records
+## 1:19 · Rescheduling and cancellations
 
-The schedule query groups tomorrow’s bookings by technician and start time. A unique constraint prevents two reservations in the same window. The MongoDB document shows the handoff, transcript, retrieved source and route. Its event ID connects it to the PostgreSQL response.
+Now Kabir presses three to move his visit. He wants 11 AM, but every technician is booked. The Decision Agent offers 4 PM and holds his original slot until he accepts. That frees up 9 AM for Rohan, the first eligible customer on the waiting list. Next, I’ll press two to cancel Diya’s visit. Raj gets that opening. Now eleven of the twelve windows are booked.
 
-## 2:40–3:00 · Checking the outcomes
+## 1:50 · Retrieval and human review
 
-Run all eight cases in Test center. Expand the burning-smell example to show the safety response and urgent review. The local logs record the decisions. Hosted LangSmith trace links still require credentials.
+Arjun asks about the inspection fee. With RAG, the agent retrieves the inspection policy. The fee is ₹299. The total repair cost depends on an inspection, so the agent escalates the question. A coordinator can read the entire exchange here. I’ll resolve the case with a note that Arjun will get a quote after inspection.
+
+## 2:15 · Technician schedule
+
+Here’s the schedule in PostgreSQL, sorted by technician and start time. A unique constraint prevents two customers from booking the same technician at the same time.
+
+## 2:28 · Conversation records
+
+MongoDB stores the conversation and the reason for the handoff. On the right, you can see the policy the agent used. A shared event ID links the records across both databases.
+
+## 2:41 · Eight required scenarios
+
+Finally, I’ll run all eight required scenarios on separate test data. Each row compares the expected decision with the actual result. Here, a burning smell triggers safety guidance and an urgent referral to a person. All eight scenarios passed. Thanks for watching.
