@@ -16,7 +16,7 @@
       ],
       "turn": {
         "visit_id": 1,
-        "event_id": "46e45a78-24d1-4204-ac56-82685180c13d",
+        "event_id": "84b4c3fd-6559-4af9-bc32-d85d8d30b862",
         "kind": "text",
         "text": "How much is the inspection fee?"
       },
@@ -25,40 +25,40 @@
           "node": "validate",
           "next": "calling",
           "reason": "Eligible for simulated contact.",
-          "at": "2026-12-27T15:45:17.154028+00:00"
+          "at": "2026-12-28T05:34:40.301361+00:00"
         },
         {
           "node": "calling",
           "next": "detail",
           "reason": "Customer supplied free text.",
-          "at": "2026-12-27T15:45:17.155028+00:00"
+          "at": "2026-12-28T05:34:40.302356+00:00"
         },
         {
           "node": "detail",
           "next": "retrieval",
           "reason": "Parsed intent: question.",
-          "at": "2026-12-27T15:45:17.158027+00:00"
+          "at": "2026-12-28T05:34:40.304354+00:00"
         },
         {
           "node": "retrieval",
           "next": "persist",
           "reason": "Matched KB-01.",
-          "at": "2026-12-27T15:45:17.159042+00:00"
+          "at": "2026-12-28T05:34:40.305322+00:00"
         },
         {
           "node": "persist",
           "next": "complete",
-          "reason": "Record in isolated scenario.",
-          "at": "2026-12-27T15:45:17.159994+00:00"
+          "reason": "Recorded on the isolated board.",
+          "at": "2026-12-28T05:34:40.307356+00:00"
         },
         {
           "node": "complete",
           "next": "end",
           "reason": "Turn complete.",
-          "at": "2026-12-27T15:45:17.159994+00:00"
+          "at": "2026-12-28T05:34:40.308381+00:00"
         }
       ],
-      "created_at": "2026-12-27T15:45:17.154028+00:00"
+      "created_at": "2026-12-28T05:34:40.301361+00:00"
     },
     {
       "action": "collect",
@@ -89,7 +89,7 @@
       "alternatives": [],
       "turn": {
         "visit_id": 1,
-        "event_id": "eb156e92-6c3d-4cb5-bbdc-7f74ae191349",
+        "event_id": "66326827-b8ba-445e-a2a2-8c9bf3d22414",
         "kind": "key",
         "text": "1"
       },
@@ -98,51 +98,51 @@
           "node": "validate",
           "next": "calling",
           "reason": "Eligible for simulated contact.",
-          "at": "2026-12-27T15:45:17.163993+00:00"
+          "at": "2026-12-28T05:34:40.313376+00:00"
         },
         {
           "node": "calling",
           "next": "detail",
           "reason": "Key 1 means confirm.",
-          "at": "2026-12-27T15:45:17.163993+00:00"
+          "at": "2026-12-28T05:34:40.314360+00:00"
         },
         {
           "node": "detail",
           "next": "decision",
           "reason": "Parsed intent: confirm.",
-          "at": "2026-12-27T15:45:17.165033+00:00"
+          "at": "2026-12-28T05:34:40.316319+00:00"
         },
         {
           "node": "decision",
           "next": "persist",
           "reason": "Required visit details are incomplete.",
-          "at": "2026-12-27T15:45:17.166034+00:00"
+          "at": "2026-12-28T05:34:40.317318+00:00"
         },
         {
           "node": "persist",
           "next": "complete",
-          "reason": "Record in isolated scenario.",
-          "at": "2026-12-27T15:45:17.167032+00:00"
+          "reason": "Recorded on the isolated board.",
+          "at": "2026-12-28T05:34:40.318361+00:00"
         },
         {
           "node": "complete",
           "next": "end",
           "reason": "Turn complete.",
-          "at": "2026-12-27T15:45:17.167032+00:00"
+          "at": "2026-12-28T05:34:40.319776+00:00"
         }
       ],
-      "created_at": "2026-12-27T15:45:17.163993+00:00"
+      "created_at": "2026-12-28T05:34:40.313376+00:00"
     },
     {
       "action": "confirmed",
       "reason": "All details supplied and the original slot is held.",
-      "message": "Your visit is confirmed for 2026-12-28 at 09:00 IST.",
+      "message": "Your visit is confirmed for 2026-12-29 at 09:00 IST.",
       "details": {
         "intent": "details",
         "appliance": "AC",
         "problem": "AC not cooling",
         "landmark": "Park",
-        "preferred_date": "2026-12-28",
+        "preferred_date": "2026-12-29",
         "preferred_slot": 9,
         "urgency": null,
         "notes": null,
@@ -156,7 +156,7 @@
       "alternatives": [],
       "turn": {
         "visit_id": 1,
-        "event_id": "0c52b891-97c9-46ae-9850-d0fbd0ec96db",
+        "event_id": "b48fc6c4-6d7a-4aba-8adc-f11055d200c3",
         "kind": "text",
         "text": "AC not cooling, near Park, tomorrow 9 am"
       },
@@ -165,41 +165,66 @@
           "node": "validate",
           "next": "calling",
           "reason": "Eligible for simulated contact.",
-          "at": "2026-12-27T15:45:17.170034+00:00"
+          "at": "2026-12-28T05:34:40.324845+00:00"
         },
         {
           "node": "calling",
           "next": "detail",
           "reason": "Customer supplied free text.",
-          "at": "2026-12-27T15:45:17.171032+00:00"
+          "at": "2026-12-28T05:34:40.325895+00:00"
         },
         {
           "node": "detail",
           "next": "decision",
           "reason": "Parsed intent: details.",
-          "at": "2026-12-27T15:45:17.176032+00:00"
+          "at": "2026-12-28T05:34:40.335968+00:00"
         },
         {
           "node": "decision",
           "next": "persist",
           "reason": "All details supplied and the original slot is held.",
-          "at": "2026-12-27T15:45:17.177037+00:00"
+          "at": "2026-12-28T05:34:40.337946+00:00"
         },
         {
           "node": "persist",
           "next": "complete",
-          "reason": "Record in isolated scenario.",
-          "at": "2026-12-27T15:45:17.178034+00:00"
+          "reason": "Recorded on the isolated board.",
+          "at": "2026-12-28T05:34:40.339976+00:00"
         },
         {
           "node": "complete",
           "next": "end",
           "reason": "Turn complete.",
-          "at": "2026-12-27T15:45:17.178034+00:00"
+          "at": "2026-12-28T05:34:40.340917+00:00"
         }
       ],
-      "created_at": "2026-12-27T15:45:17.170034+00:00"
+      "created_at": "2026-12-28T05:34:40.324845+00:00"
     }
   ],
-  "failure": "UnknownVisit raised at validate for visit 999"
+  "failure": {
+    "type": "UnknownVisit",
+    "message": "Visit 999 is not on the board"
+  },
+  "runs": [
+    {
+      "id": "84b4c3fd-6559-4af9-bc32-d85d8d30b862",
+      "name": "Repair visit",
+      "failed": false
+    },
+    {
+      "id": "66326827-b8ba-445e-a2a2-8c9bf3d22414",
+      "name": "Repair visit",
+      "failed": false
+    },
+    {
+      "id": "b48fc6c4-6d7a-4aba-8adc-f11055d200c3",
+      "name": "Repair visit",
+      "failed": false
+    },
+    {
+      "id": "11bcee32-468b-490d-8d11-807b24ec46b9",
+      "name": "Repair visit",
+      "failed": true
+    }
+  ]
 }

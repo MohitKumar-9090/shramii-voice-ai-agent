@@ -9,8 +9,11 @@ flowchart LR
  SB[("Supabase · read only")] --> D
  TX --> G["LangGraph"]
  D --> G
- G --> E["LangChain prompt and schema"]
- E --> M["Offline parser or optional chat model"]
+ G --> E["Rule-based extraction"]
+ E -->|missing descriptive text only| M["Optional LangChain structured model"]
+ E --> F["Validated facts"]
+ M -->|quoted text| F
+ F --> S["Scheduling rules"]
  G --> R["TF-IDF cosine retrieval"]
  R --> K[("10 service records")]
  G --> H["Human review"]

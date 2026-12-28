@@ -16,11 +16,11 @@ Open the simulator and start a call. Press 7 then 1. Show the customer message a
 
 ### 4–6 minutes • Follow the graph
 
-Open backend/workflow.py at build. Trace validate → calling → detail → decision → persist → complete. Point out that a question takes the retrieval branch. It can reach human without scheduling. A database error aborts the SQL transaction. An invalid booking reference rejects the request. The graph never loops indefinitely.
+Open backend/workflow.py at build and follow handle_call in backend/calling.py. Trace validate → calling → detail → decision → persist → complete. Point out that a question takes the retrieval branch. It can reach human without scheduling. A database error aborts the SQL transaction. An invalid booking reference rejects the request. The graph never loops indefinitely.
 
 ### 6–8 minutes • Extract facts
 
-Say “एसी ठंडा नहीं कर रहा, मंदिर के पास, कल सुबह 9 बजे”. Show that AC, the reported fault, temple, tomorrow and 9 are present. Notes and urgency stay empty unless supplied. Open backend/detail.py and compare Facts with Details. Explain the deterministic path and the optional LangChain model. Neither can manufacture a booking ID or overrule a safety rule.
+Say “एसी ठंडा नहीं कर रहा, मंदिर के पास, कल सुबह 9 बजे”. Show that AC, the reported fault, temple, tomorrow and 9 are present. Notes and urgency stay empty unless supplied. Compare Facts and Details in backend/schemas.py. Follow extract in backend/detail.py. Explain the deterministic path and the optional LangChain model. Neither can manufacture a booking ID or overrule a safety rule.
 
 ### 8–10 minutes • Explain retrieval
 
@@ -144,7 +144,7 @@ Run the eight scenarios and open the burning-smell result. Show expected versus 
 
 41. **How do tests differ?** Unit tests check routing. Integration tests use real databases. Browser checks exercise user actions.  
     *Logic, database aur screen ko alag levels par verify kiya hai.*
-42. **What is CI?** GitHub Actions installs locked dependencies, creates test services, runs pytest and builds the UI.  
+42. **What is CI?** GitHub Actions installs dependencies, starts test databases, checks formatting, runs pytest and builds the UI.<br>
     *Push ke baad automated checks chal kar regression pakadte hain.*
 43. **Why Docker Compose?** It describes the app and services together so a fresh installation uses consistent versions.  
     *Ek configuration se backend, frontend aur dono databases start ho sakte hain.*

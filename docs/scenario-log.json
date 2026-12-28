@@ -13,7 +13,7 @@
         "handoff": false,
         "turn": {
           "visit_id": 1,
-          "event_id": "a34cbbe5-0d29-4219-b7da-45a8b208d12a",
+          "event_id": "f82e7521-f8f0-4f50-84f1-f52710c949ca",
           "kind": "key",
           "text": "7"
         },
@@ -22,28 +22,28 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:11.995444+00:00"
+            "at": "2026-12-28T05:34:46.179926+00:00"
           },
           {
             "node": "calling",
             "next": "persist",
             "reason": "Unrecognized keypad response.",
-            "at": "2026-12-27T15:45:11.995444+00:00"
+            "at": "2026-12-28T05:34:46.180983+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:11.995444+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.181987+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:11.995444+00:00"
+            "at": "2026-12-28T05:34:46.181987+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:11.995444+00:00"
+        "created_at": "2026-12-28T05:34:46.179926+00:00"
       }
     ]
   },
@@ -61,7 +61,7 @@
         "handoff": false,
         "turn": {
           "visit_id": 1,
-          "event_id": "49137a95-ce3e-4d75-bc96-19592c9e5ab1",
+          "event_id": "b3c1f741-91b3-4f42-bfc0-329660246c90",
           "kind": "no_answer",
           "text": ""
         },
@@ -70,28 +70,28 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:12.008685+00:00"
+            "at": "2026-12-28T05:34:46.183986+00:00"
           },
           {
             "node": "calling",
             "next": "persist",
             "reason": "No answer on attempt 1 of 3.",
-            "at": "2026-12-27T15:45:12.008685+00:00"
+            "at": "2026-12-28T05:34:46.183986+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.008685+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.183986+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.008685+00:00"
+            "at": "2026-12-28T05:34:46.184981+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.008685+00:00"
+        "created_at": "2026-12-28T05:34:46.183986+00:00"
       }
     ]
   },
@@ -131,7 +131,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "95886d0c-c5d0-4f3f-9947-fd07518f32ad",
+          "event_id": "c81b4b21-9bc2-4307-9d1e-a1d9d6167c48",
           "kind": "key",
           "text": "1"
         },
@@ -140,40 +140,40 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:12.011237+00:00"
+            "at": "2026-12-28T05:34:46.185994+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Key 1 means confirm.",
-            "at": "2026-12-27T15:45:12.011237+00:00"
+            "at": "2026-12-28T05:34:46.185994+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: confirm.",
-            "at": "2026-12-27T15:45:12.011237+00:00"
+            "at": "2026-12-28T05:34:46.186986+00:00"
           },
           {
             "node": "decision",
             "next": "persist",
             "reason": "Required visit details are incomplete.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.187983+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.187983+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.187983+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.011237+00:00"
+        "created_at": "2026-12-28T05:34:46.185994+00:00"
       },
       {
         "action": "contradiction",
@@ -204,7 +204,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "2db6b70b-d3c7-4f38-8ee6-447d5151e596",
+          "event_id": "f5819321-2267-421e-a4c6-ef659f1bba11",
           "kind": "text",
           "text": "Actually, I will not be home."
         },
@@ -213,46 +213,46 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.189987+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.190988+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: unavailable.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.190988+00:00"
           },
           {
             "node": "decision",
             "next": "human",
             "reason": "Customer cannot be home. Confirmation withdrawn.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.191998+00:00"
           },
           {
             "node": "human",
             "next": "persist",
-            "reason": "Added to human review and paused automated contact.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "reason": "Pause automated calls and request human review.",
+            "at": "2026-12-28T05:34:46.191998+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.192943+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.192943+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.013245+00:00"
+        "created_at": "2026-12-28T05:34:46.189987+00:00"
       }
     ]
   },
@@ -292,7 +292,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "b516fc1c-4329-467a-9f89-4bcf39ca5870",
+          "event_id": "526b9323-5a37-48a0-a7b1-bba8bdda9dfa",
           "kind": "text",
           "text": "Come sometime after lunch, maybe."
         },
@@ -301,46 +301,46 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.194949+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-27T15:45:12.013245+00:00"
+            "at": "2026-12-28T05:34:46.194949+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: unclear.",
-            "at": "2026-12-27T15:45:12.028269+00:00"
+            "at": "2026-12-28T05:34:46.197484+00:00"
           },
           {
             "node": "decision",
             "next": "human",
             "reason": "Time or intent is ambiguous.",
-            "at": "2026-12-27T15:45:12.029271+00:00"
+            "at": "2026-12-28T05:34:46.197989+00:00"
           },
           {
             "node": "human",
             "next": "persist",
-            "reason": "Added to human review and paused automated contact.",
-            "at": "2026-12-27T15:45:12.029271+00:00"
+            "reason": "Pause automated calls and request human review.",
+            "at": "2026-12-28T05:34:46.197989+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.030269+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.199038+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.030269+00:00"
+            "at": "2026-12-28T05:34:46.199038+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.013245+00:00"
+        "created_at": "2026-12-28T05:34:46.194949+00:00"
       }
     ]
   },
@@ -380,7 +380,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "efb41ec7-a9ef-4b51-8290-7cac98186e98",
+          "event_id": "a6b204e1-018d-4d3a-8277-b507404846ac",
           "kind": "key",
           "text": "3"
         },
@@ -389,51 +389,51 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:12.031230+00:00"
+            "at": "2026-12-28T05:34:46.200043+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Key 3 means reschedule.",
-            "at": "2026-12-27T15:45:12.031230+00:00"
+            "at": "2026-12-28T05:34:46.201045+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: reschedule.",
-            "at": "2026-12-27T15:45:12.031230+00:00"
+            "at": "2026-12-28T05:34:46.201045+00:00"
           },
           {
             "node": "decision",
             "next": "persist",
             "reason": "Required visit details are incomplete.",
-            "at": "2026-12-27T15:45:12.032781+00:00"
+            "at": "2026-12-28T05:34:46.202042+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.032781+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.202042+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.032781+00:00"
+            "at": "2026-12-28T05:34:46.202042+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.031230+00:00"
+        "created_at": "2026-12-28T05:34:46.200043+00:00"
       },
       {
         "action": "full",
         "reason": "No technician is free at that time. Original visit retained.",
-        "message": "That slot is unavailable. Try 2026-12-28 16:00 IST.",
+        "message": "That slot is unavailable. Try 2026-12-29 16:00 IST.",
         "details": {
           "intent": "details",
           "appliance": null,
           "problem": null,
           "landmark": null,
-          "preferred_date": "2026-12-28",
+          "preferred_date": "2026-12-29",
           "preferred_slot": null,
           "urgency": null,
           "notes": null,
@@ -450,11 +450,11 @@
         },
         "handoff": false,
         "alternatives": [
-          "2026-12-28 16:00"
+          "2026-12-29 16:00"
         ],
         "turn": {
           "visit_id": 1,
-          "event_id": "0ad05836-fe17-453a-9a1e-ad0507415b38",
+          "event_id": "9fce0658-d6c5-463b-8a64-fe4a69826014",
           "kind": "text",
           "text": "Tomorrow at 11 am"
         },
@@ -463,40 +463,40 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:12.034829+00:00"
+            "at": "2026-12-28T05:34:46.203042+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-27T15:45:12.034829+00:00"
+            "at": "2026-12-28T05:34:46.204043+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: details.",
-            "at": "2026-12-27T15:45:12.037683+00:00"
+            "at": "2026-12-28T05:34:46.207051+00:00"
           },
           {
             "node": "decision",
             "next": "persist",
             "reason": "No technician is free at that time. Original visit retained.",
-            "at": "2026-12-27T15:45:12.037683+00:00"
+            "at": "2026-12-28T05:34:46.208047+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.038691+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.208047+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.038691+00:00"
+            "at": "2026-12-28T05:34:46.208047+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.034829+00:00"
+        "created_at": "2026-12-28T05:34:46.203042+00:00"
       }
     ]
   },
@@ -514,7 +514,7 @@
         "details": {
           "intent": "urgent",
           "appliance": null,
-          "problem": "There is a burning smell from the appliance",
+          "problem": "There is a burning smell from the appliance.",
           "landmark": null,
           "preferred_date": null,
           "preferred_slot": null,
@@ -535,7 +535,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "9354cf16-5235-4ff1-88b4-9312513f4168",
+          "event_id": "5a3cb116-7117-42a9-8cec-56b8b51f6846",
           "kind": "text",
           "text": "There is a burning smell from the appliance."
         },
@@ -544,46 +544,46 @@
             "node": "validate",
             "next": "calling",
             "reason": "Process inbound safety or consent notice.",
-            "at": "2026-12-27T15:45:12.039690+00:00"
+            "at": "2026-12-28T05:34:46.210004+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.210004+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: urgent.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.211067+00:00"
           },
           {
             "node": "decision",
             "next": "human",
             "reason": "Potential safety hazard requires immediate review.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.211067+00:00"
           },
           {
             "node": "human",
             "next": "persist",
-            "reason": "Added to human review and paused automated contact.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "reason": "Pause automated calls and request human review.",
+            "at": "2026-12-28T05:34:46.211067+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.212131+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.212131+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.039690+00:00"
+        "created_at": "2026-12-28T05:34:46.210004+00:00"
       }
     ]
   },
@@ -610,7 +610,7 @@
         ],
         "turn": {
           "visit_id": 1,
-          "event_id": "4500ecb4-3a22-46f3-bb18-a89680b92ec7",
+          "event_id": "42f26c3a-2b6e-4383-a681-b74db70b2b21",
           "kind": "text",
           "text": "How much will the repair cost?"
         },
@@ -619,46 +619,46 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.213130+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.214134+00:00"
           },
           {
             "node": "detail",
             "next": "retrieval",
             "reason": "Parsed intent: question.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.214134+00:00"
           },
           {
             "node": "retrieval",
             "next": "human",
             "reason": "No verified answer in the service guide.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.215134+00:00"
           },
           {
             "node": "human",
             "next": "persist",
-            "reason": "Added to human review and paused automated contact.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "reason": "Pause automated calls and request human review.",
+            "at": "2026-12-28T05:34:46.215134+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.215134+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.216132+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.040690+00:00"
+        "created_at": "2026-12-28T05:34:46.213130+00:00"
       }
     ]
   },
@@ -692,7 +692,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "68b8c110-c227-4de8-9042-f35950fb767c",
+          "event_id": "1e43fc16-9f28-4dba-b9ab-87a32f192d2c",
           "kind": "text",
           "text": "Do not call me again."
         },
@@ -701,49 +701,49 @@
             "node": "validate",
             "next": "calling",
             "reason": "Process inbound safety or consent notice.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.217127+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.217127+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: opt_out.",
-            "at": "2026-12-27T15:45:12.040690+00:00"
+            "at": "2026-12-28T05:34:46.218132+00:00"
           },
           {
             "node": "decision",
             "next": "persist",
             "reason": "Customer withdrew automated call consent.",
-            "at": "2026-12-27T15:45:12.051819+00:00"
+            "at": "2026-12-28T05:34:46.218132+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.051819+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.218132+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.051819+00:00"
+            "at": "2026-12-28T05:34:46.219128+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.040690+00:00"
+        "created_at": "2026-12-28T05:34:46.217127+00:00"
       },
       {
         "action": "blocked",
         "reason": "Do-not-call preference enforced.",
-        "message": "Automated calls are disabled.",
+        "message": "Automated calls are disabled for this visit.",
         "handoff": false,
         "turn": {
           "visit_id": 1,
-          "event_id": "7f64de2d-716f-4cd5-a178-e0fd7e97ed64",
+          "event_id": "962beb6a-f714-438d-8e98-a8628b842e3b",
           "kind": "start",
           "text": ""
         },
@@ -752,22 +752,22 @@
             "node": "validate",
             "next": "persist",
             "reason": "Do-not-call preference enforced.",
-            "at": "2026-12-27T15:45:12.051819+00:00"
+            "at": "2026-12-28T05:34:46.220134+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
-            "reason": "Record in isolated scenario.",
-            "at": "2026-12-27T15:45:12.051819+00:00"
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:34:46.220134+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-27T15:45:12.051819+00:00"
+            "at": "2026-12-28T05:34:46.220134+00:00"
           }
         ],
-        "created_at": "2026-12-27T15:45:12.051819+00:00"
+        "created_at": "2026-12-28T05:34:46.220134+00:00"
       }
     ]
   }

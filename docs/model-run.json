@@ -1,82 +1,158 @@
 {
   "runtime": "llama.cpp b13733",
   "model": "Qwen2.5-0.5B-Instruct-Q4_K_M",
-  "input": "Confirm, AC not cooling, near Park, tomorrow 9 am",
-  "model_output": {
-    "intent": "confirm",
-    "appliance": "AC",
-    "problem": "not cooling",
-    "landmark": "near Park",
-    "preferred_date": "9999-12-28",
-    "preferred_slot": null,
-    "urgency": "urgent",
-    "notes": "AC not cooling near Park, tomorrow 9 am"
-  },
-  "validated_graph_result": {
-    "action": "confirmed",
-    "reason": "All details supplied and the original slot is held.",
-    "message": "Your visit is confirmed for 2026-12-28 at 09:00 IST.",
-    "details": {
-      "intent": "confirm",
-      "appliance": "AC",
-      "problem": "AC not cooling",
-      "landmark": "Park",
-      "preferred_date": "2026-12-28",
-      "preferred_slot": 9,
-      "urgency": null,
-      "notes": null,
-      "customer_id": 1,
-      "visit_id": 1,
-      "confirmation_status": "confirmed",
-      "missing": [],
-      "escalation_reason": null
-    },
-    "handoff": false,
-    "alternatives": [],
-    "turn": {
-      "visit_id": 1,
-      "event_id": "d7c6caa6-15dd-4834-9d4a-37c0a99f4929",
-      "kind": "text",
-      "text": "Confirm, AC not cooling, near Park, tomorrow 9 am"
-    },
-    "logs": [
-      {
-        "node": "validate",
-        "next": "calling",
-        "reason": "Eligible for simulated contact.",
-        "at": "2026-12-27T15:51:42.566218+00:00"
+  "samples": [
+    {
+      "input": "Confirm, AC rattles, near Park, tomorrow 9 am",
+      "model_output": {
+        "appliance": "AC",
+        "problem": "rattling",
+        "landmark": "near Park, tomorrow 9 am"
       },
-      {
-        "node": "calling",
-        "next": "detail",
-        "reason": "Customer supplied free text.",
-        "at": "2026-12-27T15:51:42.566218+00:00"
-      },
-      {
-        "node": "detail",
-        "next": "decision",
-        "reason": "Parsed intent: confirm.",
-        "at": "2026-12-27T15:51:47.801075+00:00"
-      },
-      {
-        "node": "decision",
-        "next": "persist",
-        "reason": "All details supplied and the original slot is held.",
-        "at": "2026-12-27T15:51:47.803081+00:00"
-      },
-      {
-        "node": "persist",
-        "next": "complete",
-        "reason": "Record in isolated scenario.",
-        "at": "2026-12-27T15:51:47.803081+00:00"
-      },
-      {
-        "node": "complete",
-        "next": "end",
-        "reason": "Turn complete.",
-        "at": "2026-12-27T15:51:47.803081+00:00"
+      "validated_graph_result": {
+        "action": "collect",
+        "reason": "Required visit details are incomplete.",
+        "message": "Please share your fault.",
+        "details": {
+          "intent": "confirm",
+          "appliance": "AC",
+          "problem": null,
+          "landmark": "Park",
+          "preferred_date": "2026-12-29",
+          "preferred_slot": 9,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "pending",
+          "missing": [
+            "problem"
+          ],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "91d869cc-cce0-4187-a90b-a3ae70b88486",
+          "kind": "text",
+          "text": "Confirm, AC rattles, near Park, tomorrow 9 am"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-28T05:33:24.706259+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-28T05:33:24.707260+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: confirm.",
+            "at": "2026-12-28T05:33:28.260167+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "Required visit details are incomplete.",
+            "at": "2026-12-28T05:33:28.261167+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:33:28.262167+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-28T05:33:28.262167+00:00"
+          }
+        ],
+        "created_at": "2026-12-28T05:33:24.706259+00:00"
       }
-    ],
-    "created_at": "2026-12-27T15:51:42.566218+00:00"
-  }
+    },
+    {
+      "input": "Confirm, AC rattling, near Park, tomorrow 9 am",
+      "model_output": {
+        "appliance": "AC",
+        "problem": "rattling",
+        "landmark": "near Park, tomorrow 9 am"
+      },
+      "validated_graph_result": {
+        "action": "confirmed",
+        "reason": "All details supplied and the original slot is held.",
+        "message": "Your visit is confirmed for 2026-12-29 at 09:00 IST.",
+        "details": {
+          "intent": "confirm",
+          "appliance": "AC",
+          "problem": "rattling",
+          "landmark": "Park",
+          "preferred_date": "2026-12-29",
+          "preferred_slot": 9,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "confirmed",
+          "missing": [],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "d2ff286c-a9f3-4f3f-9467-02305f46091a",
+          "kind": "text",
+          "text": "Confirm, AC rattling, near Park, tomorrow 9 am"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-28T05:33:28.265173+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-28T05:33:28.266175+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: confirm.",
+            "at": "2026-12-28T05:33:29.981190+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "All details supplied and the original slot is held.",
+            "at": "2026-12-28T05:33:29.982190+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:33:29.983190+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-28T05:33:29.983190+00:00"
+          }
+        ],
+        "created_at": "2026-12-28T05:33:28.265173+00:00"
+      }
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 # Scenario execution
 
-2026-12-27T15:45:12+00:00 · Fresh in-memory booking fixture per case. Each event invokes the compiled graph.
+2026-12-28T05:34:46+00:00 · Fresh in-memory booking fixture per case. Each event invokes the compiled graph.
 
 | Case | Input | Expected | Observed | Result |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Required visit details are incomplete.
 
 validate → calling → detail → decision → persist → complete
 
-That slot is unavailable. Try 2026-12-28 16:00 IST.
+That slot is unavailable. Try 2026-12-29 16:00 IST.
 
 No technician is free at that time. Original visit retained.
 
@@ -96,7 +96,7 @@ Customer withdrew automated call consent.
 
 validate → calling → detail → decision → persist → complete
 
-Automated calls are disabled.
+Automated calls are disabled for this visit.
 
 Do-not-call preference enforced.
 
