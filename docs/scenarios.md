@@ -1,6 +1,6 @@
 # Scenario execution
 
-2026-12-28T05:34:46+00:00 · Fresh in-memory booking fixture per case. Each event invokes the compiled graph.
+2026-12-28T05:57:41+00:00 · Fresh in-memory booking fixture per case. Each event invokes the compiled graph.
 
 | Case | Input | Expected | Observed | Result |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 
 ## 1. Invalid key
 
-Invalid key. Press 1 to confirm tomorrow’s visit, 2 to cancel, 3 to reschedule.
+That key isn’t an option. Press 1 to confirm, 2 to cancel or 3 to reschedule.
 
 Unrecognized keypad response.
 
@@ -24,7 +24,7 @@ validate → calling → persist → complete
 
 ## 2. No answer
 
-No answer. Retry later.
+No answer. You can try again later (attempt 1 of 3).
 
 No answer on attempt 1 of 3.
 
@@ -33,13 +33,13 @@ validate → calling → persist → complete
 
 ## 3. Change of mind
 
-Please share your appliance type, fault, nearby landmark, date, exact start time (09:00, 11:00, 14:00 or 16:00 IST).
+Please share the appliance type, a description of the problem, a nearby landmark, your preferred date and the exact start time.
 
 Required visit details are incomplete.
 
 validate → calling → detail → decision → persist → complete
 
-I won’t confirm this visit. A coordinator will review the change.
+Thanks for letting us know. A coordinator will help you arrange another time.
 
 Customer cannot be home. Confirmation withdrawn.
 
@@ -48,7 +48,7 @@ validate → calling → detail → decision → human → persist → complete
 
 ## 4. Unclear time
 
-Please specify a date and exact time. A coordinator will review the request.
+A coordinator will check the date and exact time with you before we make any changes.
 
 Time or intent is ambiguous.
 
@@ -57,13 +57,13 @@ validate → calling → detail → decision → human → persist → complete
 
 ## 5. Full window
 
-Please share your appliance type, fault, nearby landmark, date, exact start time (09:00, 11:00, 14:00 or 16:00 IST).
+Please share the appliance type, a description of the problem, a nearby landmark, your preferred date and the exact start time.
 
 Required visit details are incomplete.
 
 validate → calling → detail → decision → persist → complete
 
-That slot is unavailable. Try 2026-12-29 16:00 IST.
+That time is fully booked. Would Tuesday, 29 December at 4:00 PM IST work for you? Your current booking is still in place.
 
 No technician is free at that time. Original visit retained.
 
@@ -81,16 +81,16 @@ validate → calling → detail → decision → human → persist → complete
 
 ## 7. Unknown price
 
-I don’t have a verified answer. A coordinator will follow up.
+A technician needs to inspect the appliance before we can quote a repair price. A coordinator will follow up with you.
 
-No verified answer in the service guide.
+The service guide does not cover the customer’s question.
 
 validate → calling → detail → retrieval → human → persist → complete
 
 
 ## 8. Withdraw consent
 
-Automated calls are disabled. Your booking is unchanged.
+We’ll stop automated calls to you. Your booking hasn’t changed.
 
 Customer withdrew automated call consent.
 

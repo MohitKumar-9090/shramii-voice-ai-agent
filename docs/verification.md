@@ -5,16 +5,16 @@ Local review on 28 December 2026 with Python 3.12, PostgreSQL 17 and MongoDB 8. 
 | Check | Observed result |
 |---|---|
 | Clean installation | Installed [development dependencies](../requirements-dev.txt) in a new environment. `pip check` found no dependency conflicts. The TypeScript and Vite build passed after `npm ci`. |
-| Backend | 67 tests passed in 15.18 seconds, including 15 extraction examples and real database tests. Ruff passed. |
+| Backend | 83 tests passed in 25.44 seconds, including 15 extraction examples and real database tests. Ruff passed. |
 | Three agents | All [eight mandatory scenarios](scenarios.md) passed through the compiled LangGraph. The [event log](scenario-log.json) includes the messages and route taken for each turn. |
 | Scheduling | Three concurrent moves competed for two free 16:00 windows. Two succeeded and one retained its original booking. The database rejected duplicate and off-grid appointments. |
 | Transaction recovery | An injected event write failure rolled back the schedule. A retry with the same UUID returned the original response. Reusing that UUID with different content returned 409. |
 | Supabase | The restricted login confirmed a visit, escalated an unknown repair price and cancelled a visit. Promotion reduced the queue from four to three. Rollback restored ten reservations and four waiting customers. |
 | Permissions | Checked denied updates to customer ownership and stored response data. The public reader cannot modify the calendar or select call responses. |
 | MongoDB | Found a handoff by event UUID with its transcript and completion log. A simulated connection failure left the response queued. A later export succeeded. |
-| Model | A local Qwen2.5 0.5B model ran through LangChain and llama.cpp. Both calls produced “rattling”. The graph requested the missing fault for “rattles” and confirmed the exact match for “rattling”. [Captured outputs](model-run.json) |
+| Model | A local Qwen2.5 0.5B model ran through LangChain and llama.cpp. Four graph runs exercised the optional model with English, Hindi and Hinglish inputs. The agent accepted exact fault descriptions, rejected an invented appliance in the Hindi example and replied in English in all four runs. Original customer text and raw model fields are retained in the record. [Captured outputs](model-run.json) |
 | Local tracing | [Three successful turns and one failed turn](local-traces.json) captured with the LangChain run collector. The failure came from submitting visit 999 to the graph. |
-| Browser | Chrome exercised all eight pages at 360, 390, 768, 1024 and 1280 px. Checks covered overview filters, the keypad, a Hindi reply, rescheduling, cancellation, no answer, policy search, review resolution, opt-out, workflow history and the test center. No horizontal overflow or console errors were detected. |
+| Browser | Chrome exercised all eight pages at 320, 360, 390, 768, 1024, 1280 and 1440 px. Checks covered overview filters, the keypad, English, Hindi and Hinglish replies, rescheduling, cancellation, no answer, policy search, review resolution, opt-out, separate diagnostics, structured JSON and the test center. No horizontal overflow or console errors were detected. The test checks that the browser receives English speech synthesis settings while Hindi input is selected. |
 
 ## Reproduce
 
@@ -36,6 +36,6 @@ The browser check requires Chrome. Against a local URL it changes reservations, 
 
 ## Scope
 
-The [v1.0 recording](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/tag/v1.0.0), [schedule](schedule-result.json) and [MongoDB handoff](mongo-document.json) document the original persistent session. The three-minute video has English captions and no audio. The dashboard layout has since changed.
+The [v1.2 recording](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/tag/v1.2.0), [schedule](schedule-result.json) and [MongoDB handoff](mongo-document.json) come from the same persistent session. The three-minute video has English captions and no audio.
 
 Hosted LangSmith links require credentials. Atlas, Docker Compose startup, microphone recognition and audible playback quality were not verified. The live demo reads Supabase and replays actions in memory.

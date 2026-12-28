@@ -1,44 +1,44 @@
 {
-  "_id": "a7545664-4f7f-486a-9264-b5644adbd484",
+  "_id": "558e69cb-036e-4ca1-a6d4-cddd7a68787b",
   "logs": [
     {
-      "at": "2026-12-27T15:48:38.883135+00:00",
+      "at": "2026-12-28T05:58:56.179747+00:00",
       "next": "calling",
       "node": "validate",
       "reason": "Eligible for simulated contact."
     },
     {
-      "at": "2026-12-27T15:48:38.886143+00:00",
+      "at": "2026-12-28T05:58:56.185184+00:00",
       "next": "detail",
       "node": "calling",
       "reason": "Customer supplied free text."
     },
     {
-      "at": "2026-12-27T15:48:38.898130+00:00",
+      "at": "2026-12-28T05:58:56.185184+00:00",
       "next": "retrieval",
       "node": "detail",
       "reason": "Parsed intent: question."
     },
     {
-      "at": "2026-12-27T15:48:38.901134+00:00",
+      "at": "2026-12-28T05:58:56.185184+00:00",
       "next": "human",
       "node": "retrieval",
-      "reason": "No verified answer in the service guide."
+      "reason": "The service guide does not cover the customer’s question."
     },
     {
-      "at": "2026-12-27T15:48:38.905133+00:00",
+      "at": "2026-12-28T05:58:56.185184+00:00",
       "next": "persist",
       "node": "human",
-      "reason": "Added to human review and paused automated contact."
+      "reason": "Pause automated calls and request human review."
     },
     {
-      "at": "2026-12-27T15:48:38.907138+00:00",
+      "at": "2026-12-28T05:58:56.200312+00:00",
       "next": "complete",
       "node": "persist",
-      "reason": "Save booking, response and handoff together."
+      "reason": "Booking changes staged in PostgreSQL."
     },
     {
-      "at": "2026-12-27T15:48:38.907138+00:00",
+      "at": "2026-12-28T05:58:56.201331+00:00",
       "next": "end",
       "node": "complete",
       "reason": "Turn complete."
@@ -47,24 +47,23 @@
   "turn": {
     "kind": "text",
     "text": "How much will the repair cost?",
-    "event_id": "a7545664-4f7f-486a-9264-b5644adbd484",
+    "event_id": "558e69cb-036e-4ca1-a6d4-cddd7a68787b",
     "visit_id": 4
   },
   "action": "unknown",
-  "reason": "No verified answer in the service guide.",
+  "reason": "The service guide does not cover the customer’s question.",
   "handoff": true,
-  "message": "I don’t have a verified answer. A coordinator will follow up.",
+  "message": "A technician needs to inspect the appliance before we can quote a repair price. A coordinator will follow up with you.",
   "sources": [
     {
       "id": "KB-10",
-      "score": 0.444,
-      "terms": "repair cost price estimate quote कितना खर्चा कीमत दाम",
+      "score": 0.321,
       "title": "Repair estimates",
-      "answer": "The final repair price is unknown until diagnosis. A person must review the request."
+      "answer": "A technician needs to inspect the appliance before we can quote a repair price."
     }
   ],
   "created_at": {
-    "$date": "2026-12-27T15:48:38.917Z"
+    "$date": "2026-12-28T05:58:56.204Z"
   },
   "visit_id": 4,
   "transcript": [
@@ -72,14 +71,14 @@
       "customer": "How much is the inspection fee?",
       "agent": "An inspection costs ₹299. Parts and repair labour require a separate quote.",
       "time": {
-        "$date": "2026-12-27T15:48:32.714Z"
+        "$date": "2026-12-28T05:58:50.183Z"
       }
     },
     {
       "customer": "How much will the repair cost?",
-      "agent": "I don’t have a verified answer. A coordinator will follow up.",
+      "agent": "A technician needs to inspect the appliance before we can quote a repair price. A coordinator will follow up with you.",
       "time": {
-        "$date": "2026-12-27T15:48:38.917Z"
+        "$date": "2026-12-28T05:58:56.204Z"
       }
     }
   ]

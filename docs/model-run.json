@@ -12,7 +12,7 @@
       "validated_graph_result": {
         "action": "collect",
         "reason": "Required visit details are incomplete.",
-        "message": "Please share your fault.",
+        "message": "What problem are you having with the appliance?",
         "details": {
           "intent": "confirm",
           "appliance": "AC",
@@ -34,7 +34,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "91d869cc-cce0-4187-a90b-a3ae70b88486",
+          "event_id": "f50d6c86-0129-43cf-b6e3-de90dcd19dc3",
           "kind": "text",
           "text": "Confirm, AC rattles, near Park, tomorrow 9 am"
         },
@@ -43,40 +43,40 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-28T05:33:24.706259+00:00"
+            "at": "2026-12-28T05:52:33.267472+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-28T05:33:24.707260+00:00"
+            "at": "2026-12-28T05:52:33.268481+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: confirm.",
-            "at": "2026-12-28T05:33:28.260167+00:00"
+            "at": "2026-12-28T05:52:36.241268+00:00"
           },
           {
             "node": "decision",
             "next": "persist",
             "reason": "Required visit details are incomplete.",
-            "at": "2026-12-28T05:33:28.261167+00:00"
+            "at": "2026-12-28T05:52:36.242332+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
             "reason": "Recorded on the isolated board.",
-            "at": "2026-12-28T05:33:28.262167+00:00"
+            "at": "2026-12-28T05:52:36.243327+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-28T05:33:28.262167+00:00"
+            "at": "2026-12-28T05:52:36.244324+00:00"
           }
         ],
-        "created_at": "2026-12-28T05:33:24.706259+00:00"
+        "created_at": "2026-12-28T05:52:33.267472+00:00"
       }
     },
     {
@@ -89,7 +89,7 @@
       "validated_graph_result": {
         "action": "confirmed",
         "reason": "All details supplied and the original slot is held.",
-        "message": "Your visit is confirmed for 2026-12-29 at 09:00 IST.",
+        "message": "Your visit is confirmed for Tuesday, 29 December at 9:00 AM IST.",
         "details": {
           "intent": "confirm",
           "appliance": "AC",
@@ -109,7 +109,7 @@
         "alternatives": [],
         "turn": {
           "visit_id": 1,
-          "event_id": "d2ff286c-a9f3-4f3f-9467-02305f46091a",
+          "event_id": "53f82faf-f874-496d-8191-ee1b1869bca5",
           "kind": "text",
           "text": "Confirm, AC rattling, near Park, tomorrow 9 am"
         },
@@ -118,40 +118,192 @@
             "node": "validate",
             "next": "calling",
             "reason": "Eligible for simulated contact.",
-            "at": "2026-12-28T05:33:28.265173+00:00"
+            "at": "2026-12-28T05:52:36.246331+00:00"
           },
           {
             "node": "calling",
             "next": "detail",
             "reason": "Customer supplied free text.",
-            "at": "2026-12-28T05:33:28.266175+00:00"
+            "at": "2026-12-28T05:52:36.247329+00:00"
           },
           {
             "node": "detail",
             "next": "decision",
             "reason": "Parsed intent: confirm.",
-            "at": "2026-12-28T05:33:29.981190+00:00"
+            "at": "2026-12-28T05:52:37.872459+00:00"
           },
           {
             "node": "decision",
             "next": "persist",
             "reason": "All details supplied and the original slot is held.",
-            "at": "2026-12-28T05:33:29.982190+00:00"
+            "at": "2026-12-28T05:52:37.872459+00:00"
           },
           {
             "node": "persist",
             "next": "complete",
             "reason": "Recorded on the isolated board.",
-            "at": "2026-12-28T05:33:29.983190+00:00"
+            "at": "2026-12-28T05:52:37.873459+00:00"
           },
           {
             "node": "complete",
             "next": "end",
             "reason": "Turn complete.",
-            "at": "2026-12-28T05:33:29.983190+00:00"
+            "at": "2026-12-28T05:52:37.873459+00:00"
           }
         ],
-        "created_at": "2026-12-28T05:33:28.265173+00:00"
+        "created_at": "2026-12-28T05:52:36.246331+00:00"
+      }
+    },
+    {
+      "input": "\u0939\u093e\u0901, \u090f\u0938\u0940 \u092e\u0947\u0902 \u0916\u091f\u0916\u091f, \u092e\u0902\u0926\u093f\u0930 \u0915\u0947 \u092a\u093e\u0938, \u0915\u0932 \u0938\u0941\u092c\u0939 9 \u092c\u091c\u0947",
+      "model_output": {
+        "appliance": "TV",
+        "problem": "TV",
+        "landmark": "9 AM"
+      },
+      "validated_graph_result": {
+        "action": "collect",
+        "reason": "Required visit details are incomplete.",
+        "message": "What problem are you having with the appliance?",
+        "details": {
+          "intent": "confirm",
+          "appliance": "AC",
+          "problem": null,
+          "landmark": "\u092e\u0902\u0926\u093f\u0930",
+          "preferred_date": "2026-12-29",
+          "preferred_slot": 9,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "pending",
+          "missing": [
+            "problem"
+          ],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "f79f990d-68ca-49c4-a4df-2c83de550795",
+          "kind": "text",
+          "text": "\u0939\u093e\u0901, \u090f\u0938\u0940 \u092e\u0947\u0902 \u0916\u091f\u0916\u091f, \u092e\u0902\u0926\u093f\u0930 \u0915\u0947 \u092a\u093e\u0938, \u0915\u0932 \u0938\u0941\u092c\u0939 9 \u092c\u091c\u0947"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-28T05:52:37.875461+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-28T05:52:37.876459+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: confirm.",
+            "at": "2026-12-28T05:52:39.388041+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "Required visit details are incomplete.",
+            "at": "2026-12-28T05:52:39.388041+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:52:39.389038+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-28T05:52:39.389038+00:00"
+          }
+        ],
+        "created_at": "2026-12-28T05:52:37.875461+00:00"
+      }
+    },
+    {
+      "input": "Haan, AC rattling, Metro ke paas, kal 9 am",
+      "model_output": {
+        "appliance": "AC",
+        "problem": "rattling",
+        "landmark": "Metro ke paas"
+      },
+      "validated_graph_result": {
+        "action": "confirmed",
+        "reason": "All details supplied and the original slot is held.",
+        "message": "Your visit is confirmed for Tuesday, 29 December at 9:00 AM IST.",
+        "details": {
+          "intent": "confirm",
+          "appliance": "AC",
+          "problem": "rattling",
+          "landmark": "Metro",
+          "preferred_date": "2026-12-29",
+          "preferred_slot": 9,
+          "urgency": null,
+          "notes": null,
+          "customer_id": 1,
+          "visit_id": 1,
+          "confirmation_status": "confirmed",
+          "missing": [],
+          "escalation_reason": null
+        },
+        "handoff": false,
+        "alternatives": [],
+        "turn": {
+          "visit_id": 1,
+          "event_id": "5a0abc19-01e2-49dd-8999-8630555b3034",
+          "kind": "text",
+          "text": "Haan, AC rattling, Metro ke paas, kal 9 am"
+        },
+        "logs": [
+          {
+            "node": "validate",
+            "next": "calling",
+            "reason": "Eligible for simulated contact.",
+            "at": "2026-12-28T05:52:39.391036+00:00"
+          },
+          {
+            "node": "calling",
+            "next": "detail",
+            "reason": "Customer supplied free text.",
+            "at": "2026-12-28T05:52:39.392034+00:00"
+          },
+          {
+            "node": "detail",
+            "next": "decision",
+            "reason": "Parsed intent: confirm.",
+            "at": "2026-12-28T05:52:40.924064+00:00"
+          },
+          {
+            "node": "decision",
+            "next": "persist",
+            "reason": "All details supplied and the original slot is held.",
+            "at": "2026-12-28T05:52:40.925063+00:00"
+          },
+          {
+            "node": "persist",
+            "next": "complete",
+            "reason": "Recorded on the isolated board.",
+            "at": "2026-12-28T05:52:40.926061+00:00"
+          },
+          {
+            "node": "complete",
+            "next": "end",
+            "reason": "Turn complete.",
+            "at": "2026-12-28T05:52:40.926061+00:00"
+          }
+        ],
+        "created_at": "2026-12-28T05:52:39.391036+00:00"
       }
     }
   ]

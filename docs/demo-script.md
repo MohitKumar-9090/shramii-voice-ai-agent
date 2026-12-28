@@ -1,31 +1,33 @@
-# Three-minute narration for Mohit Kumar
+# Three-minute product walkthrough
 
-Speak at a conversational pace. The MP4 has English captions and no recorded voice. The first-person lines below are for Mohit to record.
+The recording uses the local application with fictional customers and a fresh calendar. The English captions accompany the actions below.
 
-## 0:00–0:20  •  Introduction
+## 0:00–0:20 · Overview
 
-Hi, I’m Mohit Kumar. I built a voice-agent simulation to help an appliance repair team avoid wasted visits. Tomorrow there are ten bookings, three technicians and four people waiting. The dashboard reads actual booking records. Every customer in this example is fictional.
+Ten customers have visits booked for tomorrow and four are waiting. Three technicians each have four two-hour windows. Both remaining openings are at 4 PM. A customer asking for 11 AM will need another option.
 
-## 0:20–0:42  •  Architecture
+## 0:20–0:42 · Finding a visit
 
-A React dashboard sends each customer turn to FastAPI. LangGraph connects the Calling, Detail and Decision agents. Some replies need a policy lookup or a human. I can inspect which route the graph took. Here I’m finding Aanya’s visit and opening the simulator.
+Open Diagnostics for an overview of the agent workflow. The React dashboard sends requests to FastAPI. LangGraph routes calls, questions and bookings to the appropriate step. Return to Customers and search for Aanya.
 
-## 0:42–1:19  •  Calling and extraction
+## 0:42–1:19 · Confirming a visit
 
-The customer can press one to confirm, two to cancel or three to move the visit. Seven is invalid, so we save the attempt and repeat the menu. One starts the detail check. Here the customer says in Hindi that the AC isn’t cooling, they live near a temple and want nine tomorrow morning. Pydantic validates the extracted fields. Only then do we confirm the existing slot. The log shows the graph’s decisions.
+Start a call. Press 7 to hear the choices again, then press 1. Enter “My AC is not cooling. I live near the temple. Tomorrow at 9 AM works for me.”
 
-## 1:19–1:50  •  Scheduling
+The agent confirms the visit in English. The simulator shows the conversation and booking status. Open Diagnostics, select the latest turn and expand Structured JSON to see the appliance, fault, landmark and requested time. The execution log explains how the decision was made.
 
-Kabir wants eleven. The three technicians are already booked, so we hold his existing reservation and offer four in the afternoon. Once he supplies the details, the graph moves him and fills the opening from the waiting list. Here’s a separate cancellation. The first eligible person gets that window. Both changes commit together.
+## 1:19–1:50 · Changing the calendar
 
-## 1:50–2:15  •  Grounding and review
+Select Kabir and press 3. Ask for 11 AM tomorrow. The agent offers 4 PM and holds the current slot. Enter “Fridge not cooling, near Green Park, tomorrow 4 pm”. Check the schedule for the new booking and the waiting customer who received the opening. Cancel Diya’s visit with 2 to see the next eligible customer move off the waiting list.
 
-A customer asks about inspection. The system retrieves the mock fee and shows its source. But the final repair cost depends on diagnosis. There’s no reliable answer, so the agent opens a human case. The coordinator can read the conversation and record what they arranged.
+## 1:50–2:15 · Answering a question
 
-## 2:15–2:40  •  Storage
+Ask Arjun’s inspection fee question. The policy sets a fee of ₹299. Ask for the total repair cost. A technician needs to inspect the appliance first, so the agent opens a case. Review the conversation and record the next step.
 
-This PostgreSQL query shows tomorrow’s assignments ordered by technician. The day, technician and window must be unique. MongoDB stores the changing conversation structure. Here’s a real handoff document with the customer’s words, the retrieved source and the route through the graph. The event ID links both stores.
+## 2:15–2:40 · Checking the records
 
-## 2:40–3:00  •  Verification
+The schedule query groups tomorrow’s bookings by technician and start time. A unique constraint prevents two reservations in the same window. The MongoDB document shows the handoff, transcript, retrieved source and route. Its event ID connects it to the PostgreSQL response.
 
-I’ll run the eight required scenarios in isolation. Each result compares an expected decision with the graph’s actual output. A burning smell gets immediate safety guidance and a human review. The execution logs are available locally. Sharing the two hosted LangSmith traces still requires authentication.
+## 2:40–3:00 · Checking the outcomes
+
+Run all eight cases in Test center. Expand the burning-smell example to show the safety response and urgent review. The local logs record the decisions. Hosted LangSmith trace links still require credentials.

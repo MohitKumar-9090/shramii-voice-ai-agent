@@ -16,7 +16,7 @@ An open window can go to a customer on the waiting list.
 4
 00:00:20,000 --> 00:00:29,000
 LangGraph routes each turn through the agents.
-Questions use retrieval. Unclear or risky cases go to a person.
+The workflow sends unclear or urgent requests to a coordinator.
 
 5
 00:00:29,000 --> 00:00:38,000
@@ -30,23 +30,23 @@ Press 1 to confirm, 2 to cancel or 3 to reschedule.
 
 7
 00:00:48,000 --> 00:00:57,000
-A wrong key is saved and the agent repeats the menu.
+The agent records the invalid key and repeats the choices.
 Pressing 1 starts the detail check.
 
 8
 00:00:57,000 --> 00:01:05,000
-Detail agent  /  The customer replies in Hindi.
-The AC is not cooling. They are near the temple and prefer 9 AM tomorrow.
+The customer describes the fault and confirms a time.
+The AC is not cooling. The visit is near the temple at 9 AM tomorrow.
 
 9
 00:01:05,000 --> 00:01:11,000
-The agent extracts only stated facts.
-Pydantic validates the result. The existing window matches.
+Diagnostics shows how the booking was confirmed.
+The conversation stays separate from the execution log.
 
 10
 00:01:11,000 --> 00:01:19,000
-Follow the completed turn in the execution log.
-Each node records its route and reason.
+Expand Structured JSON to check the extracted details.
+The requested time matches the original booking.
 
 11
 00:01:19,000 --> 00:01:27,000
@@ -71,7 +71,7 @@ The next eligible customer fills the gap without a double booking.
 15
 00:01:50,000 --> 00:01:58,000
 Knowledge base  /  Ask about the inspection fee.
-Vector search retrieves the source for the example fee of 299 rupees.
+The agent cites the inspection policy and the 299 rupee fee.
 
 16
 00:01:58,000 --> 00:02:05,000
@@ -105,7 +105,7 @@ The document also records sources and the workflow path.
 
 22
 00:02:40,000 --> 00:02:48,000
-Test center  /  Run all eight scenarios on isolated data.
+Test center  /  Run all eight scenarios on separate test data.
 Compare the expected and actual decisions.
 
 23

@@ -1,10 +1,14 @@
 # Shramii Voice AI Agent
 
-[Live demo](https://shramii-voice-ai-agent-xi.vercel.app) · [API reference](https://shramii-voice-ai-agent-xi.vercel.app/api/docs) · [Three-minute recording (v1.0)](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/tag/v1.0.0) · [CI](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/actions)
+[Live demo](https://shramii-voice-ai-agent-xi.vercel.app) · [API reference](https://shramii-voice-ai-agent-xi.vercel.app/api/docs) · [Three-minute walkthrough](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/tag/v1.2.0) · [CI](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/actions)
 
 Shramii simulates calls to confirm, change or cancel appliance repair visits. Ten fictional reservations occupy twelve two-hour windows across three technicians. Four customers are waiting. Times use Asia/Kolkata.
 
-Try **Call simulator** with Aanya. Press **1** and enter `एसी ठंडा नहीं कर रहा, मंदिर के पास, कल सुबह 9 बजे`. Then ask for the inspection fee and the total repair cost. The first question returns a cited fee. The second opens a case in **Human review**.
+Open **Call simulator**, choose Aanya and start the call. Press **1** and enter `My AC is not cooling. I live near the temple. Tomorrow at 9 AM works for me.` Then ask for the inspection fee and the total repair cost. The agent cites the inspection policy and sends the repair estimate to **Human review**.
+
+Customers can reply in English, Hindi or Hinglish. Their words stay in the transcript. The agent answers in English and reads its latest reply in English, even when the microphone is set to Hindi. Speech features depend on browser support.
+
+For the routing path, execution log or complete JSON response, open **Developer → Diagnostics** and choose a turn. **Test center** runs the eight required scenarios on separate fixtures.
 
 ## How a turn works
 
@@ -60,6 +64,6 @@ curl http://127.0.0.1:8000/api/calls -H "Content-Type: application/json" \
 
 ## Verification and limits
 
-**67 tests passed**, including all [eight required scenarios](docs/scenarios.md), [15 extraction examples](datasets/training_examples.jsonl), database permissions, concurrent moves, retries and rollback. [Verification details](docs/verification.md) include the browser checks and reproduction commands.
+**83 tests passed**, including all [eight required scenarios](docs/scenarios.md), [15 extraction examples](datasets/training_examples.jsonl), database permissions, concurrent moves, retries and rollback. [Verification details](docs/verification.md) include the browser checks and reproduction commands.
 
-The simulator uses text, a keypad and optional browser speech controls. It makes no phone calls. Language coverage is limited, and the small lexical index can miss synonyms. Hosted LangSmith links are pending credentials. MongoDB was tested locally.
+The simulator makes no phone calls. Language coverage is limited, and the small lexical index can miss synonyms. Hosted LangSmith links are pending credentials. MongoDB was tested locally.

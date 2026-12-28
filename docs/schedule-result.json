@@ -1,7 +1,7 @@
 [
   {
     "technician": "Dev Iyer",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 9,
     "customer": "Raj Sethi",
     "status": "pending",
@@ -9,7 +9,7 @@
   },
   {
     "technician": "Dev Iyer",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 11,
     "customer": "Zoya Ali",
     "status": "pending",
@@ -17,7 +17,7 @@
   },
   {
     "technician": "Dev Iyer",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 14,
     "customer": "Veer Patil",
     "status": "pending",
@@ -25,7 +25,7 @@
   },
   {
     "technician": "Neel Kapoor",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 9,
     "customer": "Aanya Mehta",
     "status": "confirmed",
@@ -33,7 +33,7 @@
   },
   {
     "technician": "Neel Kapoor",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 11,
     "customer": "Arjun Das",
     "status": "review",
@@ -41,7 +41,7 @@
   },
   {
     "technician": "Neel Kapoor",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 14,
     "customer": "Ishaan Verma",
     "status": "pending",
@@ -49,7 +49,7 @@
   },
   {
     "technician": "Neel Kapoor",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 16,
     "customer": "Anika Bose",
     "status": "pending",
@@ -57,7 +57,7 @@
   },
   {
     "technician": "Tara Singh",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 9,
     "customer": "Rohan Sen",
     "status": "pending",
@@ -65,7 +65,7 @@
   },
   {
     "technician": "Tara Singh",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 11,
     "customer": "Nisha Jain",
     "status": "pending",
@@ -73,7 +73,7 @@
   },
   {
     "technician": "Tara Singh",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 14,
     "customer": "Kavya Roy",
     "status": "pending",
@@ -81,7 +81,7 @@
   },
   {
     "technician": "Tara Singh",
-    "day": "2026-12-28",
+    "day": "2026-12-29",
     "hour_ist": 16,
     "customer": "Kabir Rao",
     "status": "rescheduled",

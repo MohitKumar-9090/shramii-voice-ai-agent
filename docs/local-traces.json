@@ -9,14 +9,13 @@
         {
           "id": "KB-01",
           "title": "Inspection fee",
-          "terms": "inspection diagnostic assessment charge fee charges checking जांच जाँच फीस निरीक्षण",
           "answer": "An inspection costs ₹299. Parts and repair labour require a separate quote.",
-          "score": 0.426
+          "score": 0.354
         }
       ],
       "turn": {
         "visit_id": 1,
-        "event_id": "84b4c3fd-6559-4af9-bc32-d85d8d30b862",
+        "event_id": "35d837ce-9936-460e-8676-27b94293be53",
         "kind": "text",
         "text": "How much is the inspection fee?"
       },
@@ -25,45 +24,45 @@
           "node": "validate",
           "next": "calling",
           "reason": "Eligible for simulated contact.",
-          "at": "2026-12-28T05:34:40.301361+00:00"
+          "at": "2026-12-28T05:57:35.095237+00:00"
         },
         {
           "node": "calling",
           "next": "detail",
           "reason": "Customer supplied free text.",
-          "at": "2026-12-28T05:34:40.302356+00:00"
+          "at": "2026-12-28T05:57:35.096238+00:00"
         },
         {
           "node": "detail",
           "next": "retrieval",
           "reason": "Parsed intent: question.",
-          "at": "2026-12-28T05:34:40.304354+00:00"
+          "at": "2026-12-28T05:57:35.098236+00:00"
         },
         {
           "node": "retrieval",
           "next": "persist",
           "reason": "Matched KB-01.",
-          "at": "2026-12-28T05:34:40.305322+00:00"
+          "at": "2026-12-28T05:57:35.100243+00:00"
         },
         {
           "node": "persist",
           "next": "complete",
           "reason": "Recorded on the isolated board.",
-          "at": "2026-12-28T05:34:40.307356+00:00"
+          "at": "2026-12-28T05:57:35.101232+00:00"
         },
         {
           "node": "complete",
           "next": "end",
           "reason": "Turn complete.",
-          "at": "2026-12-28T05:34:40.308381+00:00"
+          "at": "2026-12-28T05:57:35.102237+00:00"
         }
       ],
-      "created_at": "2026-12-28T05:34:40.301361+00:00"
+      "created_at": "2026-12-28T05:57:35.095237+00:00"
     },
     {
       "action": "collect",
       "reason": "Required visit details are incomplete.",
-      "message": "Please share your appliance type, fault, nearby landmark, date, exact start time (09:00, 11:00, 14:00 or 16:00 IST).",
+      "message": "Please share the appliance type, a description of the problem, a nearby landmark, your preferred date and the exact start time.",
       "details": {
         "intent": "confirm",
         "appliance": null,
@@ -89,7 +88,7 @@
       "alternatives": [],
       "turn": {
         "visit_id": 1,
-        "event_id": "66326827-b8ba-445e-a2a2-8c9bf3d22414",
+        "event_id": "b329d36b-70bc-4506-8310-7111d7195728",
         "kind": "key",
         "text": "1"
       },
@@ -98,45 +97,45 @@
           "node": "validate",
           "next": "calling",
           "reason": "Eligible for simulated contact.",
-          "at": "2026-12-28T05:34:40.313376+00:00"
+          "at": "2026-12-28T05:57:35.106232+00:00"
         },
         {
           "node": "calling",
           "next": "detail",
           "reason": "Key 1 means confirm.",
-          "at": "2026-12-28T05:34:40.314360+00:00"
+          "at": "2026-12-28T05:57:35.107229+00:00"
         },
         {
           "node": "detail",
           "next": "decision",
           "reason": "Parsed intent: confirm.",
-          "at": "2026-12-28T05:34:40.316319+00:00"
+          "at": "2026-12-28T05:57:35.108232+00:00"
         },
         {
           "node": "decision",
           "next": "persist",
           "reason": "Required visit details are incomplete.",
-          "at": "2026-12-28T05:34:40.317318+00:00"
+          "at": "2026-12-28T05:57:35.109231+00:00"
         },
         {
           "node": "persist",
           "next": "complete",
           "reason": "Recorded on the isolated board.",
-          "at": "2026-12-28T05:34:40.318361+00:00"
+          "at": "2026-12-28T05:57:35.110229+00:00"
         },
         {
           "node": "complete",
           "next": "end",
           "reason": "Turn complete.",
-          "at": "2026-12-28T05:34:40.319776+00:00"
+          "at": "2026-12-28T05:57:35.110229+00:00"
         }
       ],
-      "created_at": "2026-12-28T05:34:40.313376+00:00"
+      "created_at": "2026-12-28T05:57:35.106232+00:00"
     },
     {
       "action": "confirmed",
       "reason": "All details supplied and the original slot is held.",
-      "message": "Your visit is confirmed for 2026-12-29 at 09:00 IST.",
+      "message": "Your visit is confirmed for Tuesday, 29 December at 9:00 AM IST.",
       "details": {
         "intent": "details",
         "appliance": "AC",
@@ -156,7 +155,7 @@
       "alternatives": [],
       "turn": {
         "visit_id": 1,
-        "event_id": "b48fc6c4-6d7a-4aba-8adc-f11055d200c3",
+        "event_id": "80fcf936-ca96-41e3-82c0-6f3d8dac5357",
         "kind": "text",
         "text": "AC not cooling, near Park, tomorrow 9 am"
       },
@@ -165,40 +164,40 @@
           "node": "validate",
           "next": "calling",
           "reason": "Eligible for simulated contact.",
-          "at": "2026-12-28T05:34:40.324845+00:00"
+          "at": "2026-12-28T05:57:35.115178+00:00"
         },
         {
           "node": "calling",
           "next": "detail",
           "reason": "Customer supplied free text.",
-          "at": "2026-12-28T05:34:40.325895+00:00"
+          "at": "2026-12-28T05:57:35.115178+00:00"
         },
         {
           "node": "detail",
           "next": "decision",
           "reason": "Parsed intent: details.",
-          "at": "2026-12-28T05:34:40.335968+00:00"
+          "at": "2026-12-28T05:57:35.121175+00:00"
         },
         {
           "node": "decision",
           "next": "persist",
           "reason": "All details supplied and the original slot is held.",
-          "at": "2026-12-28T05:34:40.337946+00:00"
+          "at": "2026-12-28T05:57:35.122400+00:00"
         },
         {
           "node": "persist",
           "next": "complete",
           "reason": "Recorded on the isolated board.",
-          "at": "2026-12-28T05:34:40.339976+00:00"
+          "at": "2026-12-28T05:57:35.123402+00:00"
         },
         {
           "node": "complete",
           "next": "end",
           "reason": "Turn complete.",
-          "at": "2026-12-28T05:34:40.340917+00:00"
+          "at": "2026-12-28T05:57:35.124403+00:00"
         }
       ],
-      "created_at": "2026-12-28T05:34:40.324845+00:00"
+      "created_at": "2026-12-28T05:57:35.115178+00:00"
     }
   ],
   "failure": {
@@ -207,22 +206,22 @@
   },
   "runs": [
     {
-      "id": "84b4c3fd-6559-4af9-bc32-d85d8d30b862",
+      "id": "35d837ce-9936-460e-8676-27b94293be53",
       "name": "Repair visit",
       "failed": false
     },
     {
-      "id": "66326827-b8ba-445e-a2a2-8c9bf3d22414",
+      "id": "b329d36b-70bc-4506-8310-7111d7195728",
       "name": "Repair visit",
       "failed": false
     },
     {
-      "id": "b48fc6c4-6d7a-4aba-8adc-f11055d200c3",
+      "id": "80fcf936-ca96-41e3-82c0-6f3d8dac5357",
       "name": "Repair visit",
       "failed": false
     },
     {
-      "id": "11bcee32-468b-490d-8d11-807b24ec46b9",
+      "id": "31097bbf-3d6b-4272-836a-fad6969a7a8b",
       "name": "Repair visit",
       "failed": true
     }
