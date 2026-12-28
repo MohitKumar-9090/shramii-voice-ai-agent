@@ -1,7 +1,8 @@
 """Exercise a disposable demo with Chrome. Use only on fictional records."""
 
 import sys
-from playwright.sync_api import sync_playwright, expect
+
+from playwright.sync_api import expect, sync_playwright
 
 url = sys.argv[1]
 with sync_playwright() as p:
@@ -31,6 +32,10 @@ with sync_playwright() as p:
 
     expect(page.locator(".metrics")).to_be_visible()
     check()
+    page.locator(".metrics button").filter(has_text="Pending").click()
+    expect(page.get_by_label("Filter visits")).to_have_value("pending")
+    expect(page.locator(".customerrow")).to_have_count(10)
+    nav("Overview")
     btn("Full schedule").click()
     page.get_by_label("Service day").select_option(index=1)
     expect(page.locator(".blank")).to_have_count(12)
@@ -71,6 +76,11 @@ with sync_playwright() as p:
     expect(page.get_by_label("Resolution")).to_have_count(0)
     btn("Resolved").click()
     expect(page.get_by_text("Coordinator will inspect before quoting.")).to_be_visible()
+    nav("Overview")
+    page.locator(".metrics button").filter(has_text="Confirmed").click()
+    expect(page.get_by_label("Filter visits")).to_have_value("confirmed")
+    expect(page.locator(".customerrow")).to_have_count(1)
+    nav("Overview")
     nav("Customers")
     page.get_by_label("Find customer").fill("Aanya")
     expect(page.locator(".customerrow")).to_have_count(1)
@@ -112,7 +122,17 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 390, "height": 850})
     btn("Open menu").click()
     btn("Close menu").click()
-    page.locator(".top .icon").last.click()
+    reset = btn("Reset demo")
+    if reset.count():
+        reset.click()
+        nav_button = btn("Open menu")
+        nav_button.click()
+        nav("Overview")
+        expect(
+            page.locator(".metrics button").filter(has_text="Pending")
+        ).to_contain_text("10")
+    else:
+        btn("Refresh board").click()
     assert not errors, errors
     print(
         "PASS: 8 screens, 5 widths, booking actions, Hindi, RAG, review resolution, workflow, tests. No console errors."

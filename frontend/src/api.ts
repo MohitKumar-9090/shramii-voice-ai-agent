@@ -6,7 +6,7 @@ export type Source = {
 };
 export type Turn = {
   visit_id: number;
-  kind: string;
+  kind: "key" | "no_answer" | "text" | "start";
   text: string;
   event_id: string;
 };
@@ -104,3 +104,16 @@ export const initials = (name: string) =>
     .join("");
 export const title = (s: string) =>
   s.charAt(0).toUpperCase() + s.slice(1).replaceAll("_", " ");
+
+export type Page =
+  | "overview"
+  | "customers"
+  | "call-simulator"
+  | "schedule"
+  | "human-review"
+  | "agent-workflow"
+  | "knowledge-base"
+  | "test-center";
+export function go(page: Page) {
+  location.hash = page;
+}
