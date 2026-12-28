@@ -39,3 +39,9 @@ The browser check requires Chrome. Against a local URL it changes reservations, 
 The [narrated demo](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/download/v1.2.0/Shramii-Demo-Final.mp4), [schedule](schedule-result.json) and [MongoDB handoff](mongo-document.json) come from the same persistent session. The three-minute export scales the original 1440 × 810 screen capture into a 1920 × 1080 frame with a separate caption area. It includes synthetic English narration and chapter markers. The [transcript](demo-script.md), [English subtitles](demo.srt) and [original silent video](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/download/v1.2.0/Shramii-visit-demo-v1.2.mp4) are available separately.
 
 Hosted LangSmith links require credentials. Atlas, Docker Compose startup, microphone recognition and audible playback quality were not verified. The live demo reads Supabase and replays actions in memory.
+
+## Final submission audit
+
+The original email and its three-page PDF were checked on 28 December 2026. The email attachment and local PDF have the same SHA-256. The integration design is one page. The [submission checklist](submission.md) links the required code, diagram, design, narrated video, scenario records, training examples and database evidence.
+
+The public health endpoint returned PostgreSQL connected, MongoDB unconfigured and isolated mode. The persistent database evidence is from the local session. Running `python -m scripts.traces --share` stopped before execution because `LANGSMITH_API_KEY` is absent. No public successful or failed trace link has been generated or verified.

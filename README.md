@@ -6,6 +6,8 @@ Shramii simulates calls to confirm, change or cancel appliance repair visits. Te
 
 The [walkthrough transcript](docs/demo-script.md) follows a visit from the call simulator to the database records and all eight test results. [English subtitles](docs/demo.srt) are also available separately.
 
+[Submission checklist](docs/submission.md) lists the deliverables and verification status. The successful and failed hosted LangSmith traces remain pending authentication.
+
 Open **Call simulator**, choose Aanya and start the call. Press **1** and enter `My AC is not cooling. I live near the temple. Tomorrow at 9 AM works for me.` Then ask for the inspection fee and the total repair cost. The agent cites the inspection policy and sends the repair estimate to **Human review**.
 
 Customers can reply in English, Hindi or Hinglish. Their words stay in the transcript. The agent answers in English and reads its latest reply in English, even when the microphone is set to Hindi. Speech features depend on browser support.
@@ -25,6 +27,8 @@ The React, TypeScript and Tailwind dashboard sends one event to FastAPI. [LangGr
 Questions use [extractive RAG](backend/rag.py). TF-IDF vectors rank [ten policies](knowledge_base/policies.json) by cosine similarity. A topic check and minimum score guard the answer. Unsupported questions go to a coordinator.
 
 [PostgreSQL](backend/store.py) commits the schedule, response and any escalation together. A transaction lock serializes changes. An availability foreign key and unique technician, date and time constraint prevent conflicting bookings. After commit, MongoDB receives a transcript and decision log keyed by event UUID. Failed exports remain queued for the next call.
+
+PostgreSQL provides the relationships and transactional constraints needed for bookings. MongoDB keeps the variable conversation, extracted fields and decision history together in one document for review.
 
 [System and data model](docs/architecture.md) · [Generated routes](docs/agent-flow.md) · [Platform integration design](docs/integration.pdf) · [Schedule query](database/tomorrow.sql) · [MongoDB query](database/handoffs.js)
 
