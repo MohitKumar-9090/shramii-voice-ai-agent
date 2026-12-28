@@ -6,8 +6,8 @@ Audited on 28 December 2026 against the assignment PDF attached to the original 
 |---|---|---|
 | Public code and setup | [Repository](https://github.com/MohitKumar-9090/shramii-voice-ai-agent), [README](../README.md) and [.env.example](../.env.example) | Available |
 | Three-minute narrated English demo | [Download MP4](https://github.com/MohitKumar-9090/shramii-voice-ai-agent/releases/download/v1.2.0/Shramii-Demo-Final.mp4), [transcript](demo-script.md) and [subtitles](demo.srt) | Available |
-| Successful hosted LangSmith workflow trace | [Trace runner](../scripts/traces.py) confirms a visit after a policy lookup | Pending authentication |
-| Failed hosted LangSmith workflow trace | The trace runner submits fictional visit 999 and expects `UnknownVisit` | Pending authentication |
+| Successful hosted LangSmith workflow trace | [Trace runner](../scripts/traces.py) confirms a visit after a policy lookup · [Public trace](https://aws.smith.langchain.com/public/8446e4f8-6b79-4606-87dd-d3309f2929d6/r) | Verified without authentication |
+| Failed hosted LangSmith workflow trace | The trace runner submits fictional visit 999 and expects `UnknownVisit` · [Public trace](https://aws.smith.langchain.com/public/7617128c-deeb-444e-a82e-dfa626058518/r) | Verified without authentication |
 | Agent flow diagram | [Compiled LangGraph routes](agent-flow.md) | Available |
 | One-page integration design | [Integration PDF](integration.pdf) | Available, one page |
 | All eight mandatory scenarios | [Results](scenarios.md) and [turn-by-turn execution records](scenario-log.json) | Eight passed |
@@ -19,8 +19,11 @@ The [live application](https://shramii-voice-ai-agent-xi.vercel.app) reads the S
 
 ## LangSmith requirement
 
-The sharing attempt stopped before execution with `Set LANGSMITH_API_KEY in the private environment.` No LangSmith API key is configured in the project environments or current process, and no connected LangSmith plugin is available. Neither required public hosted trace exists yet. Local execution logs do not satisfy this requirement.
+`python -m scripts.traces --share` ran on 28 December 2026 with `LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com` and published both fictional runs. It checked the actual run states before sharing: the successful run ended with the visit confirmed, and the failed run recorded `UnknownVisit: Visit 999 is not on the board`.
 
-When authentication is available, `python -m scripts.traces --share` executes both fixtures, checks their actual success and failure states, shares the runs and verifies the public pages and run data through an independent unauthenticated client. Both resulting links must be added to the README and submission reply only after that verification succeeds.
+- [Successful workflow trace](https://aws.smith.langchain.com/public/8446e4f8-6b79-4606-87dd-d3309f2929d6/r): three turns confirm fictional visit 1 after a grounded inspection-fee answer. The public API replies with `Confirmed visit with policy lookup`, a recorded end time and no error.
+- [Failed workflow trace](https://aws.smith.langchain.com/public/7617128c-deeb-444e-a82e-dfa626058518/r): the graph rejects fictional visit 999 before contact. The public API replies with `Rejected visit reference` and the `UnknownVisit` error from the validate node.
 
-The submission remains incomplete until both public trace links are verified.
+Both pages and their public run records were fetched without authentication after sharing. The keys stay in the private `.env` and are not committed.
+
+The submission deliverables are now complete.

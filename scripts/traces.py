@@ -97,7 +97,9 @@ def main():
         import httpx
 
         token = url.split("/public/")[1].split("/")[0]
-        with httpx.Client(follow_redirects=True, timeout=20) as anon:
+        # Public cloud pages sit behind a firewall that rejects non-browser clients.
+        browser = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+        with httpx.Client(follow_redirects=True, timeout=20, headers=browser) as anon:
             page = anon.get(url)
             page.raise_for_status()
             public = anon.get(str(client.api_url).rstrip("/") + f"/public/{token}/run")

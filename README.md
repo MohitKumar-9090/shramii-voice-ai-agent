@@ -6,7 +6,7 @@ Shramii simulates calls to confirm, change or cancel appliance repair visits. Te
 
 The [walkthrough transcript](docs/demo-script.md) follows a visit from the call simulator to the database records and all eight test results. [English subtitles](docs/demo.srt) are also available separately.
 
-[Submission checklist](docs/submission.md) lists the deliverables and verification status. The successful and failed hosted LangSmith traces remain pending authentication.
+[Submission checklist](docs/submission.md) lists the deliverables and verification status. Hosted LangSmith traces: [successful visit confirmation](https://aws.smith.langchain.com/public/8446e4f8-6b79-4606-87dd-d3309f2929d6/r) and [rejected visit 999](https://aws.smith.langchain.com/public/7617128c-deeb-444e-a82e-dfa626058518/r).
 
 Open **Call simulator**, choose Aanya and start the call. Press **1** and enter `My AC is not cooling. I live near the temple. Tomorrow at 9 AM works for me.` Then ask for the inspection fee and the total repair cost. The agent cites the inspection policy and sends the repair estimate to **Human review**.
 
@@ -66,10 +66,10 @@ curl http://127.0.0.1:8000/api/calls -H "Content-Type: application/json" \
 - `POST /api/escalations/{event_id}/resolve` accepts a JSON `note`. Closing a case preserves opt-outs.
 - Vercel uses a Supabase login with `dispatch_reader` privileges. `POST /api/session` replays up to 32 actions on a disposable copy with dates shifted to tomorrow. Reset clears the session. Persistent writes are disabled. Set `PUBLIC_DEMO=true` to run this mode elsewhere.
 - The default parser runs offline. In persistent mode, set `MODEL_NAME`, `MODEL_BASE_URL`, `MODEL_METHOD` and, for remote HTTPS models, `MODEL_API_KEY`. The optional LangChain prompt uses structured output to fill missing appliance, fault or landmark text quoted from the reply. Scheduling and consent stay in code. [Local Qwen examples](docs/model-run.json) show accepted and rejected extractions.
-- `python -m scripts.traces` captures [local runs](docs/local-traces.json). With a private `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT`, add `--share` to publish and check two fictional traces. Keep `LANGSMITH_TRACING=false` during ordinary use.
+- `python -m scripts.traces` captures [local runs](docs/local-traces.json). With a private `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT`, add `--share` to publish and check two fictional traces. Set `LANGSMITH_ENDPOINT` to the API URL of your LangSmith region. The verified [successful](https://aws.smith.langchain.com/public/8446e4f8-6b79-4606-87dd-d3309f2929d6/r) and [failed](https://aws.smith.langchain.com/public/7617128c-deeb-444e-a82e-dfa626058518/r) traces use the AWS US region. Keep `LANGSMITH_TRACING=false` during ordinary use.
 
 ## Verification and limits
 
 **83 tests passed**, including all [eight required scenarios](docs/scenarios.md), [15 extraction examples](datasets/training_examples.jsonl), database permissions, concurrent moves, retries and rollback. [Verification details](docs/verification.md) include the browser checks and reproduction commands.
 
-The simulator makes no phone calls. Language coverage is limited, and the small lexical index can miss synonyms. Hosted LangSmith links are pending credentials. MongoDB was tested locally.
+The simulator makes no phone calls. Language coverage is limited, and the small lexical index can miss synonyms. Hosted LangSmith links use the AWS US region. MongoDB was tested locally.
