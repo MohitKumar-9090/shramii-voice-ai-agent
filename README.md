@@ -62,4 +62,4 @@ curl http://127.0.0.1:8000/api/calls -H "Content-Type: application/json" \
 
 **67 tests passed**, including all [eight required scenarios](docs/scenarios.md), [15 extraction examples](datasets/training_examples.jsonl), database permissions, concurrent moves, retries and rollback. [Verification details](docs/verification.md) include the browser checks and reproduction commands.
 
-The simulator uses text, a keypad and optional browser speech controls. It makes no phone calls. Language coverage is limited, and the small lexical index can miss synonyms. Hosted LangSmith links are pending credentials. MongoDB was tested locally. The [interview guide](docs/interview-guide.md) explains the design trade-offs.
+The simulator uses text, a keypad and optional browser speech controls. It makes no phone calls. Language coverage is limited, and the small lexical index can miss synonyms. Hosted LangSmith links are pending credentials. MongoDB was tested locally.
