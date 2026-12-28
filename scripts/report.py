@@ -1,6 +1,7 @@
-from pathlib import Path
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
+
 from backend.scenarios import scenario
 from backend.workflow import graph
 
@@ -10,7 +11,7 @@ rows = [scenario(i) for i in range(1, 9)]
 lines = [
     "# Scenario execution",
     "",
-    datetime.now(timezone.utc).isoformat(timespec="seconds")
+    datetime.now(UTC).isoformat(timespec="seconds")
     + " · Fresh in-memory booking fixture per case. Each event invokes the compiled graph.",
     "",
     "| Case | Input | Expected | Observed | Result |",

@@ -2,12 +2,15 @@ services:
   db:
     image: postgres:17
     environment:
+      LOCAL_APP_PASSWORD: ${LOCAL_APP_PASSWORD:?Set a separate application password}
       POSTGRES_PASSWORD: ${LOCAL_PG_PASSWORD:?Set a local alphanumeric password}
     volumes:
       - pg:/var/lib/postgresql/data
       - ./supabase/migrations/20261227152316_dispatch.sql:/docker-entrypoint-initdb.d/01.sql:ro
       - ./supabase/migrations/20261227152951_reviewer.sql:/docker-entrypoint-initdb.d/02.sql:ro
-      - ./database/seed.sql:/docker-entrypoint-initdb.d/03.sql:ro
+      - ./supabase/migrations/20261227160531_narrow_dispatch_grants.sql:/docker-entrypoint-initdb.d/03.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/04.sql:ro
+      - ./database/compose.sql:/docker-entrypoint-initdb.d/05.sql:ro
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U postgres -h 127.0.0.1"]
       interval: 4s
@@ -25,13 +28,18 @@ services:
       mongo:
         condition: service_started
     environment:
-      DATABASE_URL: postgresql://postgres:${LOCAL_PG_PASSWORD}@db/postgres
+      DATABASE_URL: postgresql://dispatch_local:${LOCAL_APP_PASSWORD}@db/postgres
       MONGODB_URI: mongodb://mongo:27017/
       CORS_ORIGIN: http://127.0.0.1:5173
       MODEL_NAME: ${MODEL_NAME:-}
       MODEL_METHOD: ${MODEL_METHOD:-}
       MODEL_API_KEY: ${MODEL_API_KEY:-}
       MODEL_BASE_URL: ${MODEL_BASE_URL:-}
+      DEMO_TOKEN: ${DEMO_TOKEN:-}
+      PUBLIC_DEMO: ${PUBLIC_DEMO:-false}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-shramii-visits}
   web:
     image: node:24-alpine
     working_dir: /web

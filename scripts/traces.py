@@ -6,13 +6,14 @@ import os
 import time
 from pathlib import Path
 from uuid import uuid4
+
 from dotenv import load_dotenv
-
-load_dotenv()
-
+from langchain_core.tracers.context import collect_runs
 from langsmith import Client, traceable, tracing_context
-from backend.workflow import Turn, run, UnknownVisit, build
+
 from backend.scenarios import fixture
+from backend.schemas import Turn
+from backend.workflow import UnknownVisit, build, run
 
 
 @traceable(name="Confirmed visit with policy lookup")
@@ -36,6 +37,7 @@ def failure():
 
 
 def main():
+    load_dotenv()
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--share",
@@ -47,26 +49,36 @@ def main():
         raise SystemExit("Set LANGSMITH_API_KEY in the private environment.")
     ids = [uuid4(), uuid4()]
     project = os.getenv("LANGSMITH_PROJECT") or "shramii-visits"
-    with tracing_context(enabled=args.share, project_name=project):
+    client = Client() if args.share else None
+    with (
+        tracing_context(enabled=args.share, project_name=project, client=client),
+        collect_runs() as recorder,
+    ):
         results = success(langsmith_extra={"run_id": ids[0]})
         try:
             failure(langsmith_extra={"run_id": ids[1]})
-        except UnknownVisit:
-            failure_log = "UnknownVisit raised at validate for visit 999"
+        except UnknownVisit as exc:
+            failure_log = {"type": type(exc).__name__, "message": str(exc)}
         else:
             raise RuntimeError("Unknown visit should fail")
     print(results[-1]["action"], failure_log)
     if not args.share:
         Path("docs/local-traces.json").write_text(
             json.dumps(
-                {"success": results, "failure": failure_log},
+                {
+                    "success": results,
+                    "failure": failure_log,
+                    "runs": [
+                        {"id": str(run.id), "name": run.name, "failed": bool(run.error)}
+                        for run in recorder.traced_runs
+                    ],
+                },
                 indent=2,
                 ensure_ascii=False,
             ),
             encoding="utf8",
         )
         return
-    client = Client()
     client.flush()
     for i, uid in enumerate(ids):
         for attempt in range(12):

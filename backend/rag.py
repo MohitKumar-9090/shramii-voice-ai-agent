@@ -1,8 +1,11 @@
 """Local TF-IDF embedding model with exact cosine search and extractive answers."""
 
-import re, json, math
-from pathlib import Path
+import json
+import math
+import re
 from collections import Counter
+from pathlib import Path
+
 from langchain_core.embeddings import Embeddings
 from langsmith import traceable
 
@@ -13,24 +16,27 @@ DOCS = json.loads(
 )
 
 
-def words(s):
+SAFETY = next(doc for doc in DOCS if doc["id"] == "KB-09")
+
+
+def words(s: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+|[\u0900-\u097f]+", s.lower()))
 
 
 class Tfidf(Embeddings):
-    def __init__(self, docs):
+    def __init__(self, docs: list[str]):
         freq = Counter(token for doc in docs for token in words(doc))
         self.weights = {
             t: 1 + math.log((1 + len(docs)) / (1 + n)) for t, n in freq.items()
         }
 
-    def embed_query(self, text):
+    def embed_query(self, text: str) -> list[float]:
         bag = words(text)
         v = [w if t in bag else 0.0 for t, w in self.weights.items()]
         norm = math.sqrt(sum(x * x for x in v)) or 1
         return [x / norm for x in v]
 
-    def embed_documents(self, texts):
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
         return [self.embed_query(t) for t in texts]
 
 
@@ -40,7 +46,7 @@ vectors = embedding.embed_documents(corpus)
 
 
 @traceable(run_type="retriever", name="Service policies")
-def search(query: str):
+def search(query: str) -> list[dict]:
     q = embedding.embed_query(query)
     scores = [sum(a * b for a, b in zip(q, v)) for v in vectors]
     return [
@@ -50,8 +56,9 @@ def search(query: str):
     ][:3]
 
 
-def answer(query):
-    hits = search(query)
+def answer(query: str, hits: list[dict] | None = None) -> tuple[str | None, list[dict]]:
+    if hits is None:
+        hits = search(query)
     tokens = words(query)
     price = bool(
         tokens
@@ -67,27 +74,25 @@ def answer(query):
         and tokens & words("repair repairs replace replacement parts labour compressor")
     ):
         return None, [d for d in hits if d["id"] == "KB-10"]
-    allowed = [
-        bool(
+    supported = {
+        "KB-01": bool(
             tokens & words("inspection diagnostic assessment checking जांच जाँच निरीक्षण")
         ),
-        {"ac", "filter"} <= tokens and bool(tokens & {"clean", "cleaning"}),
-        bool(tokens & {"washer", "washing"})
+        "KB-02": {"ac", "filter"} <= tokens and bool(tokens & {"clean", "cleaning"}),
+        "KB-03": bool(tokens & {"washer", "washing"})
         and bool(tokens & {"installation", "install"}),
-        not price
+        "KB-04": not price
         and bool(tokens & words("hours opening slots timings availability समय open")),
-        not price and bool(tokens & words("reschedule move बदल बदलना")),
-        bool(tokens & words("cancel cancellation रद्द कैंसल")),
-        not price and bool(tokens & words("prepare preparation present ready")),
-        not price
+        "KB-05": not price and bool(tokens & words("reschedule move बदल बदलना")),
+        "KB-06": bool(tokens & words("cancel cancellation रद्द कैंसल")),
+        "KB-07": not price
+        and bool(tokens & words("prepare preparation present ready")),
+        "KB-08": not price
         and bool(tokens & words("categories appliances support service"))
-        and not bool(
-            tokens & words("warranty guarantee refund brand tv oven dishwasher")
-        ),
-        not price and "safety" in tokens,
-        False,
-    ]
-    for d in hits:
-        if allowed[int(d["id"][-2:]) - 1] and d["score"] >= 0.16:
-            return d["answer"], [d]
-    return None, [d for d in hits if d["id"] == "KB-10"]
+        and not tokens & words("brand tv oven dishwasher"),
+        "KB-09": not price and "safety" in tokens,
+    }
+    for hit in hits:
+        if supported.get(hit["id"]) and hit["score"] >= 0.16:
+            return hit["answer"], [hit]
+    return None, [hit for hit in hits if hit["id"] == "KB-10"]

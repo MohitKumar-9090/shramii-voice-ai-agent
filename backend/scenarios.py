@@ -2,7 +2,9 @@
 
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
-from .workflow import Turn, run
+
+from .schemas import Board, Turn, Visit
+from .workflow import run
 
 CASES = [
     ("Invalid key", [("key", "7")], "invalid"),
@@ -24,12 +26,14 @@ CASES = [
 ]
 
 
-def fixture():
+def fixture() -> Board:
     day = (
         datetime.now(ZoneInfo("Asia/Kolkata")).date() + timedelta(days=1)
     ).isoformat()
     avail = [
-        dict(tech_id=t, day=day, slot=h) for h in [9, 11, 14, 16] for t in [1, 2, 3]
+        {"tech_id": t, "day": day, "slot": h}
+        for h in [9, 11, 14, 16]
+        for t in [1, 2, 3]
     ]
     visits = [
         dict(
@@ -47,32 +51,55 @@ def fixture():
         )
         for i, a in enumerate(avail[:10], 1)
     ]
-    return dict(tomorrow=day, availability=avail, visits=visits, waiting=[])
-
-
-def scenario(i):
-    name, inputs, expected = CASES[i - 1]
-    b = fixture()
-    events = [run(Turn(visit_id=1, kind=k, text=t), b) for k, t in inputs]
-    r = events[-1]
-    v = b["visits"][0]
-    checks = [
-        "Press 1" in r["message"] and v["invalid_keys"] == 1,
-        v["attempts"] == 1,
-        v["status"] == "review" and r["handoff"],
-        r["handoff"] and "exact" in r["message"],
-        v["slot"] == 9 and bool(r.get("alternatives")),
-        r["handoff"] and "Stop using" in r["message"],
-        r["handoff"]
-        and "₹" not in r["message"]
-        and any(l["node"] == "retrieval" for l in r["logs"]),
-        v["do_not_call"] and events[0]["action"] == "opt_out",
-    ]
-    return dict(
-        id=i,
-        name=name,
-        expected=expected,
-        actual=r["action"],
-        passed=r["action"] == expected and checks[i - 1],
-        events=events,
+    return Board(
+        tomorrow=day,
+        availability=avail,
+        visits=visits,
+        waiting=[],
+        technicians=[{"id": t, "name": f"Technician {t}"} for t in (1, 2, 3)],
     )
+
+
+def check_outcome(expected: str, visit: Visit, events: list[dict]) -> bool:
+    final = events[-1]
+    if final["action"] != expected:
+        return False
+    match expected:
+        case "invalid":
+            return "Press 1" in final["message"] and visit["invalid_keys"] == 1
+        case "retry":
+            return visit["attempts"] == 1
+        case "contradiction":
+            return visit["status"] == "review" and final["handoff"]
+        case "clarify":
+            return final["handoff"] and "exact" in final["message"]
+        case "full":
+            return visit["slot"] == 9 and bool(final.get("alternatives"))
+        case "urgent":
+            return final["handoff"] and "Stop using" in final["message"]
+        case "unknown":
+            return (
+                final["handoff"]
+                and "₹" not in final["message"]
+                and any(log["node"] == "retrieval" for log in final["logs"])
+            )
+        case "blocked":
+            return visit["do_not_call"] and events[0]["action"] == "opt_out"
+        case _:
+            raise ValueError(f"Missing scenario check for {expected}")
+
+
+def scenario(case_id: int) -> dict:
+    name, inputs, expected = CASES[case_id - 1]
+    board = fixture()
+    events = [
+        run(Turn(visit_id=1, kind=kind, text=text), board) for kind, text in inputs
+    ]
+    return {
+        "id": case_id,
+        "name": name,
+        "expected": expected,
+        "actual": events[-1]["action"],
+        "passed": check_outcome(expected, board["visits"][0], events),
+        "events": events,
+    }

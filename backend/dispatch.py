@@ -1,9 +1,9 @@
 """Pure scheduling rules shared by live calls and isolated scenario runs."""
 
-from .detail import Details
-from .rag import DOCS
+from .calling import MENU
+from .rag import SAFETY
+from .schemas import Board, Details, Facts, Visit, Window
 
-MENU = "Press 1 to confirm tomorrow’s visit, 2 to cancel, 3 to reschedule."
 NEEDED = {
     "appliance": "appliance type",
     "problem": "fault",
@@ -13,36 +13,40 @@ NEEDED = {
 }
 
 
-def free(board, day):
-    busy = {(v["tech_id"], v["slot"]) for v in board["visits"] if v["day"] == day}
+def free(board: Board, day: str | None = None) -> list[Window]:
+    occupied = {
+        (visit["tech_id"], visit["day"], visit["slot"]) for visit in board["visits"]
+    }
     return [
         a
         for a in board["availability"]
-        if a["day"] == day and (a["tech_id"], a["slot"]) not in busy
+        if (day is None or a["day"] == day)
+        and (a["tech_id"], a["day"], a["slot"]) not in occupied
     ]
 
 
-def fill(board, old):
-    for w in board["waiting"]:
+def fill(board: Board, old: Window) -> str:
+    for waiting in board["waiting"]:
         if (
-            w["do_not_call"]
-            or w["day"] != old["day"]
-            or w["slot"] not in (None, old["slot"])
+            waiting["do_not_call"]
+            or waiting["day"] != old["day"]
+            or waiting["slot"] not in (None, old["slot"])
         ):
             continue
         if any(
-            v["customer_id"] == w["customer_id"] and v["status"] != "cancelled"
-            for v in board["visits"]
+            visit["customer_id"] == waiting["customer_id"]
+            and visit["status"] != "cancelled"
+            for visit in board["visits"]
         ):
             continue
-        vid = max(v["id"] for v in board["visits"]) + 1
+        vid = max(visit["id"] for visit in board["visits"]) + 1
         board["visits"].append(
             {
                 **old,
                 "id": vid,
-                "customer_id": w["customer_id"],
-                "name": w["name"],
-                "area": w["area"],
+                "customer_id": waiting["customer_id"],
+                "name": waiting["name"],
+                "area": waiting["area"],
                 "status": "pending",
                 "do_not_call": False,
                 "attempts": 0,
@@ -51,36 +55,44 @@ def fill(board, old):
                 "details": {},
             }
         )
-        board["waiting"].remove(w)
-        return (
-            f" {w['name']} received the opening as the first eligible waiting customer."
-        )
+        board["waiting"].remove(waiting)
+        return f" {waiting['name']} received the opening as the first eligible waiting customer."
     return " No matching customer is waiting."
 
 
-def decide(board, v, f):
-    old = {k: v[k] for k in ("tech_id", "day", "slot")}
-    intent = f.intent
-    d = Details(
-        customer_id=v["customer_id"],
-        visit_id=v["id"],
-        confirmation_status=v["status"],
-        **{**v["details"], **f.model_dump(exclude_none=True)},
+def alternatives(board: Board, target: str) -> list[str]:
+    available = free(board)
+    same_day = [window for window in available if window["day"] == target]
+    choices = [f"{a['day']} {a['slot']:02}:00" for a in same_day or available]
+    return list(dict.fromkeys(choices))[:3]
+
+
+def decide(board: Board, visit: Visit, facts: Facts) -> dict:
+    old = {k: visit[k] for k in ("tech_id", "day", "slot")}
+    intent = facts.intent
+    details = Details(
+        customer_id=visit["customer_id"],
+        visit_id=visit["id"],
+        confirmation_status=visit["status"],
+        **{**visit["details"], **facts.model_dump(exclude_none=True)},
     )
 
-    def result(action, reason, message, handoff=False, alternatives=None):
+    def result(
+        action: str,
+        reason: str,
+        message: str,
+        handoff: bool = False,
+        alternatives: list[str] | None = None,
+    ) -> dict:
         if handoff:
-            if v["status"] != "cancelled":
-                v["status"] = "review"
-            v["pending_intent"] = None
-            d.escalation_reason = reason
-        d.confirmation_status = v["status"]
-        d.missing = (
-            [k for k in NEEDED if getattr(d, k) is None]
+            details.escalation_reason = reason
+        details.confirmation_status = visit["status"]
+        details.missing = (
+            [k for k in NEEDED if getattr(details, k) is None]
             if intent not in ("cancel", "opt_out")
             else []
         )
-        v["details"] = d.model_dump(
+        visit["details"] = details.model_dump(
             mode="json",
             include={
                 "appliance",
@@ -93,32 +105,32 @@ def decide(board, v, f):
             },
             exclude_none=True,
         )
-        return dict(
-            action=action,
-            reason=reason,
-            message=message,
-            details=d.model_dump(mode="json"),
-            handoff=handoff,
-            alternatives=alternatives or [],
-        )
+        return {
+            "action": action,
+            "reason": reason,
+            "message": message,
+            "details": details.model_dump(mode="json"),
+            "handoff": handoff,
+            "alternatives": alternatives or [],
+        }
 
     if intent == "urgent":
         return result(
             "urgent",
             "Potential safety hazard requires immediate review.",
-            DOCS[8]["answer"] + " I’ve flagged this for immediate human review.",
+            SAFETY["answer"] + " I’ve flagged this for immediate human review.",
             True,
         )
     if intent == "opt_out":
-        v["do_not_call"] = True
-        v["pending_intent"] = None
+        visit["do_not_call"] = True
+        visit["pending_intent"] = None
         return result(
             "opt_out",
             "Customer withdrew automated call consent.",
             "Automated calls are disabled. Your booking is unchanged.",
         )
     if intent == "cancel":
-        v.update(
+        visit.update(
             status="cancelled", day=None, tech_id=None, slot=None, pending_intent=None
         )
         return result(
@@ -134,7 +146,7 @@ def decide(board, v, f):
             True,
         )
     if intent == "unclear":
-        d.preferred_slot = None
+        details.preferred_slot = None
         return result(
             "clarify",
             "Time or intent is ambiguous.",
@@ -142,44 +154,36 @@ def decide(board, v, f):
             True,
         )
     if intent in ("reschedule", "confirm"):
-        v["pending_intent"] = intent
+        visit["pending_intent"] = intent
         if intent == "reschedule":
-            if not f.preferred_date:
-                d.preferred_date = None
-            if f.preferred_slot is None:
-                d.preferred_slot = None
-    if not v["pending_intent"] and (f.preferred_slot is not None or f.preferred_date):
-        v["pending_intent"] = "reschedule"
-    target = str(d.preferred_date) if d.preferred_date else old["day"]
-    slot = d.preferred_slot
+            if not facts.preferred_date:
+                details.preferred_date = None
+            if facts.preferred_slot is None:
+                details.preferred_slot = None
+
+    target = str(details.preferred_date) if details.preferred_date else old["day"]
+    slot = details.preferred_slot
     changed = target != old["day"] or slot != old["slot"]
     candidates = free(board, target)
-    options = sorted({a["slot"] for a in candidates})
-    if slot is not None and changed and slot not in options:
-        alternatives = [f"{target} {h:02}:00" for h in options]
-        if not alternatives:
-            alternatives = [
-                f"{a['day']} {a['slot']:02}:00"
-                for a in board["availability"]
-                if a["day"] != target and a in free(board, a["day"])
-            ]
-            alternatives = list(dict.fromkeys(alternatives))[:3]
-        d.preferred_slot = None
+    chosen = next((a for a in candidates if a["slot"] == slot), None)
+    if slot is not None and changed and not chosen:
+        choices = alternatives(board, target)
+        details.preferred_slot = None
         return result(
             "full",
             "No technician is free at that time. Original visit retained.",
             "That slot is unavailable. "
             + (
-                "Try " + ", ".join(alternatives) + " IST."
-                if alternatives
+                "Try " + ", ".join(choices) + " IST."
+                if choices
                 else "A coordinator will help."
             ),
-            not alternatives,
-            alternatives,
+            not choices,
+            choices,
         )
-    missing = [value for key, value in NEEDED.items() if getattr(d, key) is None]
-    if not v["pending_intent"]:
-        if not f.model_dump(exclude={"intent"}, exclude_none=True):
+    missing = [value for key, value in NEEDED.items() if getattr(details, key) is None]
+    if not visit["pending_intent"]:
+        if not facts.model_dump(exclude={"intent"}, exclude_none=True):
             return result(
                 "review",
                 "Could not identify the request.",
@@ -193,29 +197,29 @@ def decide(board, v, f):
             "Required visit details are incomplete.",
             "Please share your " + ", ".join(missing) + ".",
         )
-    if v["pending_intent"] == "reschedule" and not changed:
+    if visit["pending_intent"] == "reschedule" and not changed:
         return result(
             "collect",
             "Requested window matches the existing reservation.",
             "That is your existing booking. Please choose a different date or time, or press 1 to keep it.",
         )
     if changed:
-        if v["pending_intent"] != "reschedule":
-            v["pending_intent"] = "reschedule"
-            d.preferred_slot = None
+        if visit["pending_intent"] != "reschedule":
+            visit["pending_intent"] = "reschedule"
+            details.preferred_slot = None
             return result(
                 "collect",
                 "Preferred window differs from the original booking.",
                 f"To move the booking, please repeat {target} {slot:02}:00.",
             )
-        chosen = next(a for a in candidates if a["slot"] == slot)
-        v.update(chosen, status="rescheduled", pending_intent=None)
+        assert chosen is not None
+        visit.update(chosen, status="rescheduled", pending_intent=None)
         reason = "First available technician assigned." + fill(board, old)
     else:
-        v.update(status="confirmed", pending_intent=None)
+        visit.update(status="confirmed", pending_intent=None)
         reason = "All details supplied and the original slot is held."
     return result(
-        v["status"],
+        visit["status"],
         reason,
-        f"Your visit is {v['status']} for {target} at {slot:02}:00 IST.",
+        f"Your visit is {visit['status']} for {target} at {slot:02}:00 IST.",
     )

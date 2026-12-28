@@ -1,10 +1,11 @@
 """Render the one-page handoff specification. Run from repository root."""
 
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.colors import HexColor
-from reportlab.lib.utils import simpleSplit
 from pathlib import Path
+
+from reportlab.lib.colors import HexColor
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfgen import canvas
 
 Path("docs").mkdir(exist_ok=True)
 c = canvas.Canvas("docs/integration.pdf", pagesize=A4)

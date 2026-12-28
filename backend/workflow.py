@@ -1,19 +1,25 @@
-"""One graph invocation per customer event. No database objects in trace state."""
+"""One LangGraph run per customer turn. Database handles stay out of traced state."""
 
-from datetime import date, datetime, timezone
-from typing import TypedDict
 from dataclasses import dataclass
-from langgraph.graph import StateGraph, START, END
-from langgraph.runtime import Runtime
+from datetime import UTC, date, datetime
+from typing import TypedDict
+
+from langchain_core.exceptions import OutputParserException
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
+from openai import OpenAIError
+from psycopg import Connection
+
 from . import detail, rag, store
-from .detail import Turn, Facts
-from .dispatch import MENU, decide
+from .calling import handle_call
+from .dispatch import decide
+from .schemas import Board, Facts, Session, Turn, Visit
 
 
 class State(TypedDict, total=False):
-    turn: dict
-    facts: dict
+    turn: Turn
+    facts: Facts
     result: dict
     logs: list[dict]
     route: str
@@ -21,249 +27,195 @@ class State(TypedDict, total=False):
 
 @dataclass
 class Context:
-    board: dict
-    db: object = None
-    use_model: bool = False
-    original_count: int = 0
-
-    def get(self, vid):
-        return next((v for v in self.board["visits"] if v["id"] == vid), None)
+    board: Board
+    visit: Visit | None
+    db: Connection | None
+    use_model: bool
+    original_count: int
 
 
-class UnknownVisit(Exception):
-    pass
+class UnknownVisit(ValueError):
+    """The requested visit is absent from this board."""
 
 
-class DuplicateEvent(Exception):
-    pass
+class DuplicateEvent(ValueError):
+    """A UUID already belongs to a different request."""
 
 
-def response(action, reason, message, handoff=False, **extra):
-    return dict(action=action, reason=reason, message=message, handoff=handoff, **extra)
+def step(state: State, node: str, route: str, reason: str, **updates) -> dict:
+    entry = {
+        "node": node,
+        "next": route,
+        "reason": reason,
+        "at": datetime.now(UTC).isoformat(),
+    }
+    return {"logs": [*state.get("logs", []), entry], "route": route, **updates}
 
 
-def step(s, node, route, reason, **data):
-    entry = dict(
-        node=node, next=route, reason=reason, at=datetime.now(timezone.utc).isoformat()
+def finish(state: State, node: str, result: dict) -> dict:
+    route = "human" if result["handoff"] else "persist"
+    return step(state, node, route, result["reason"], result=result)
+
+
+def validate(state: State, runtime: Runtime[Context]):
+    turn = state["turn"]
+    visit = runtime.context.visit
+    if visit is None:
+        raise UnknownVisit(f"Visit {turn.visit_id} is not on the board")
+    if turn.kind == "text" and detail.risk(turn.text) in {"opt_out", "urgent"}:
+        return step(
+            state, "validate", "calling", "Process inbound safety or consent notice."
+        )
+    if visit["do_not_call"] or visit["status"] in {"cancelled", "review"}:
+        reason = (
+            "Do-not-call preference enforced."
+            if visit["do_not_call"]
+            else "Visit closed or awaiting review."
+        )
+        return finish(
+            state,
+            "validate",
+            {
+                "action": "blocked",
+                "reason": reason,
+                "message": "Automated calls are disabled for this visit.",
+                "handoff": False,
+            },
+        )
+    return step(state, "validate", "calling", "Eligible for simulated contact.")
+
+
+def calling(state: State, runtime: Runtime[Context]):
+    turn = state["turn"]
+    result = handle_call(runtime.context.visit, turn)
+    if isinstance(result, Facts):
+        route = "decision" if result.intent == "cancel" else "detail"
+        return step(
+            state,
+            "calling",
+            route,
+            f"Key {turn.text} means {result.intent}.",
+            facts=result,
+        )
+    if result is not None:
+        return finish(state, "calling", result)
+    return step(state, "calling", "detail", "Customer supplied free text.")
+
+
+def details(state: State, runtime: Runtime[Context]):
+    turn = state["turn"]
+    ctx = runtime.context
+    try:
+        facts = state.get("facts") or detail.extract(
+            turn.text, date.fromisoformat(ctx.board["tomorrow"]), ctx.use_model
+        )
+    except (OpenAIError, OutputParserException, TimeoutError, ValueError):
+        return finish(
+            state,
+            "detail",
+            {
+                "action": "error",
+                "reason": "Extraction failed validation or the model is unavailable.",
+                "message": "I could not verify those details. A coordinator will help.",
+                "handoff": True,
+            },
+        )
+    if facts.intent == "urgent" and detail.opted_out(turn.text):
+        ctx.visit["do_not_call"] = True
+    route = "retrieval" if facts.intent == "question" else "decision"
+    return step(state, "detail", route, f"Parsed intent: {facts.intent}.", facts=facts)
+
+
+def retrieve(state: State):
+    try:
+        answer, sources = rag.answer(state["turn"].text)
+    except (OSError, ValueError, RuntimeError):
+        return finish(
+            state,
+            "retrieval",
+            {
+                "action": "error",
+                "reason": "Knowledge search failed.",
+                "message": "Search is unavailable. A coordinator will follow up.",
+                "handoff": True,
+            },
+        )
+    if not answer:
+        return finish(
+            state,
+            "retrieval",
+            {
+                "action": "unknown",
+                "reason": "No verified answer in the service guide.",
+                "message": "I don’t have a verified answer. A coordinator will follow up.",
+                "handoff": True,
+                "sources": sources,
+            },
+        )
+    return finish(
+        state,
+        "retrieval",
+        {
+            "action": "answer",
+            "reason": "Matched " + sources[0]["id"] + ".",
+            "message": answer,
+            "handoff": False,
+            "sources": sources,
+        },
     )
-    return {"logs": s.get("logs", []) + [entry], "route": route, **data}
 
 
-def finish(s, node, result):
+def decision(state: State, runtime: Runtime[Context]):
+    ctx = runtime.context
+    return finish(state, "decision", decide(ctx.board, ctx.visit, state["facts"]))
+
+
+def human(state: State, runtime: Runtime[Context]):
+    visit = runtime.context.visit
+    if visit["status"] != "cancelled":
+        visit.update(status="review", pending_intent=None)
+    result = state["result"]
+    if "details" in result:
+        result = {
+            **result,
+            "details": {**result["details"], "confirmation_status": visit["status"]},
+        }
     return step(
-        s,
-        node,
-        "human" if result["handoff"] else "persist",
-        result["reason"],
+        state,
+        "human",
+        "persist",
+        "Pause automated calls and request human review.",
         result=result,
     )
 
 
-def validate(s: State, runtime: Runtime[Context]):
-    t = Turn.model_validate(s["turn"])
-    v = runtime.context.get(t.visit_id)
-    if not v:
-        raise UnknownVisit()
-    if v["do_not_call"] and t.kind != "text":
-        return finish(
-            s,
-            "validate",
-            response(
-                "blocked",
-                "Do-not-call preference enforced.",
-                "Automated calls are disabled.",
-            ),
-        )
-    if t.kind == "text" and detail.risk(t.text) in ("opt_out", "urgent"):
-        return step(
-            s, "validate", "calling", "Process inbound safety or consent notice."
-        )
-    if v["do_not_call"] or v["status"] in ("cancelled", "review"):
-        return finish(
-            s,
-            "validate",
-            response(
-                "blocked",
-                "Contact suppressed or case closed for automation.",
-                "This visit is not open for automated contact.",
-            ),
-        )
-    return step(s, "validate", "calling", "Eligible for simulated contact.")
-
-
-def calling(s: State, runtime: Runtime[Context]):
-    t = Turn.model_validate(s["turn"])
-    v = runtime.context.get(t.visit_id)
-    if t.kind == "start":
-        return finish(s, "calling", response("menu", "Opened the IVR menu.", MENU))
-    if t.kind == "no_answer":
-        v["attempts"] = min(3, v["attempts"] + 1)
-        if v["attempts"] >= 3:
-            return finish(
-                s,
-                "calling",
-                response(
-                    "review",
-                    "Three unanswered attempts.",
-                    "No more retries. Sent to a coordinator.",
-                    True,
-                ),
-            )
-        return finish(
-            s,
-            "calling",
-            response(
-                "retry",
-                f"No answer on attempt {v['attempts']} of 3.",
-                "No answer. Retry later.",
-            ),
-        )
-    if t.kind == "key":
-        intent = {"1": "confirm", "2": "cancel", "3": "reschedule"}.get(t.text)
-        if not intent:
-            v["invalid_keys"] = min(3, v["invalid_keys"] + 1)
-            if v["invalid_keys"] >= 3:
-                return finish(
-                    s,
-                    "calling",
-                    response(
-                        "review",
-                        "Three invalid keys.",
-                        "A coordinator will assist.",
-                        True,
-                    ),
-                )
-            return finish(
-                s,
-                "calling",
-                response(
-                    "invalid", "Unrecognized keypad response.", "Invalid key. " + MENU
-                ),
-            )
-        v["invalid_keys"] = 0
-        return step(
-            s,
-            "calling",
-            "decision" if intent == "cancel" else "detail",
-            f"Key {t.text} means {intent}.",
-            facts={"intent": intent},
-        )
-    return step(s, "calling", "detail", "Customer supplied free text.")
-
-
-def details(s: State, runtime: Runtime[Context]):
-    t = Turn.model_validate(s["turn"])
+def persist(state: State, runtime: Runtime[Context]):
     ctx = runtime.context
-    try:
-        f = (
-            Facts(**s["facts"])
-            if t.kind == "key"
-            else detail.extract(
-                t.text, date.fromisoformat(ctx.board["tomorrow"]), ctx.use_model
-            )
-        )
-    except Exception:
-        return finish(
-            s,
-            "detail",
-            response(
-                "error",
-                "Extraction failed validation or the model is unavailable.",
-                "I could not verify those details. A coordinator will help.",
-                True,
-            ),
-        )
-    if f.intent == "urgent" and detail.opted_out(t.text):
-        ctx.get(t.visit_id)["do_not_call"] = True
-    return step(
-        s,
-        "detail",
-        "retrieval" if f.intent == "question" else "decision",
-        f"Parsed intent: {f.intent}.",
-        facts=f.model_dump(mode="json"),
-    )
-
-
-def retrieve(s: State):
-    try:
-        answer, sources = rag.answer(s["turn"]["text"])
-    except Exception:
-        return finish(
-            s,
-            "retrieval",
-            response(
-                "error",
-                "Knowledge search failed.",
-                "Search is unavailable. A coordinator will follow up.",
-                True,
-            ),
-        )
-    if not answer:
-        return finish(
-            s,
-            "retrieval",
-            response(
-                "unknown",
-                "No verified answer in the service guide.",
-                "I don’t have a verified answer. A coordinator will follow up.",
-                True,
-                sources=sources,
-            ),
-        )
-    return finish(
-        s,
-        "retrieval",
-        response(
-            "answer", "Matched " + sources[0]["id"] + ".", answer, sources=sources
-        ),
-    )
-
-
-def decision(s: State, runtime: Runtime[Context]):
-    ctx = runtime.context
-    return finish(
-        s,
-        "decision",
-        decide(ctx.board, ctx.get(s["turn"]["visit_id"]), Facts(**s["facts"])),
-    )
-
-
-def human(s: State, runtime: Runtime[Context]):
-    v = runtime.context.get(s["turn"]["visit_id"])
-    if v["status"] != "cancelled":
-        v.update(status="review", pending_intent=None)
-    return step(
-        s, "human", "persist", "Added to human review and paused automated contact."
-    )
-
-
-def persist(s: State, runtime: Runtime[Context]):
-    ctx = runtime.context
-    t = Turn.model_validate(s["turn"])
-    r = step(
-        s,
-        "persist",
-        "complete",
-        "Save booking, response and handoff together."
-        if ctx.db
-        else "Record in isolated scenario.",
-    )
-    result = {
-        **s["result"],
-        "turn": s["turn"],
-        "logs": step(r, "complete", "end", "Turn complete.")["logs"],
-        "created_at": r["logs"][0]["at"],
-    }
     if ctx.db:
-        store.persist(ctx.db, ctx.board, t, result, ctx.original_count)
-    return {**r, "result": result}
+        store.save_booking(ctx.db, ctx.visit, ctx.board["visits"][ctx.original_count :])
+    reason = (
+        "Booking changes staged in PostgreSQL."
+        if ctx.db
+        else "Recorded on the isolated board."
+    )
+    return step(state, "persist", "complete", reason)
 
 
-def complete(s: State):
-    return {"logs": s["result"]["logs"], "route": "end"}
+def complete(state: State, runtime: Runtime[Context]):
+    final = step(state, "complete", "end", "Turn complete.")
+    turn = state["turn"]
+    result = {
+        **state["result"],
+        "turn": turn.model_dump(mode="json"),
+        "logs": final["logs"],
+        "created_at": final["logs"][0]["at"],
+    }
+    if runtime.context.db:
+        store.save_event(runtime.context.db, turn, result)
+    return {**final, "result": result}
 
 
-def build(checkpoint=False):
+def build(checkpoint: bool = False):
     g = StateGraph(State, context_schema=Context)
     for name, node in {
         "validate": validate,
@@ -296,29 +248,78 @@ def build(checkpoint=False):
 graph = build()
 
 
-def run(t: Turn, board, db=None, use_model=False, workflow=graph):
-    ctx = Context(board, db, use_model, len(board["visits"]))
+def run(
+    turn: Turn,
+    board: Board,
+    db: Connection | None = None,
+    use_model: bool = False,
+    workflow=graph,
+) -> dict:
+    visit = next((v for v in board["visits"] if v["id"] == turn.visit_id), None)
+    context = Context(board, visit, db, use_model, len(board["visits"]))
     output = workflow.invoke(
-        {"turn": t.model_dump(mode="json")},
-        context=ctx,
+        {"turn": turn},
+        context=context,
         config={
-            "configurable": {"thread_id": str(t.event_id)},
-            "run_id": t.event_id,
+            "configurable": {"thread_id": str(turn.event_id)},
+            "run_id": turn.event_id,
             "recursion_limit": 12,
         },
     )
-    result = {**output["result"], "logs": output["logs"]}
-    return result
+    return output["result"]
 
 
-def execute(t: Turn):
-    with store.connection(True) as db:
-        prior = db.execute(
-            "select result from responses where event_id=%s", (t.event_id,)
-        ).fetchone()
+def execute(turn: Turn) -> dict:
+    with store.connection(write=True) as db:
+        prior = store.previous_result(db, turn.event_id)
         if prior:
-            if prior["result"]["turn"] != t.model_dump(mode="json"):
-                raise DuplicateEvent()
-            return prior["result"]
-        result = run(t, store.snapshot(db), db, True)
-    return result
+            if prior["turn"] != turn.model_dump(mode="json"):
+                raise DuplicateEvent("Mismatched payload for existing event")
+            return prior
+        return run(turn, store.snapshot(db), db, use_model=True)
+
+
+class CaseUnavailable(ValueError):
+    """The review was already closed or is not part of this session."""
+
+
+def replay(session: Session, board: dict) -> dict:
+    """Rebuild one reviewer session without granting database writes."""
+    seen = set()
+    for action in session.actions:
+        if isinstance(action, Turn):
+            if action.event_id in seen:
+                raise DuplicateEvent("Duplicate demo event")
+            seen.add(action.event_id)
+            result = run(action, board)
+            board["events"].append(result)
+            if result["handoff"]:
+                board["reviews"].append(
+                    {
+                        "event_id": str(action.event_id),
+                        "visit_id": action.visit_id,
+                        "reason": result["reason"],
+                        "urgent": result["action"] == "urgent",
+                        "resolution": None,
+                    }
+                )
+            continue
+        case = next(
+            (
+                item
+                for item in board["reviews"]
+                if item["event_id"] == str(action.resolve)
+            ),
+            None,
+        )
+        if not case or case["resolution"]:
+            raise CaseUnavailable()
+        case["resolution"] = action.note
+        visit = next(item for item in board["visits"] if item["id"] == case["visit_id"])
+        still_open = any(
+            item["visit_id"] == visit["id"] and not item["resolution"]
+            for item in board["reviews"]
+        )
+        if visit["status"] == "review" and not still_open:
+            visit.update(status="pending", invalid_keys=0, attempts=0)
+    return board
