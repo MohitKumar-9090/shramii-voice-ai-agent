@@ -24,7 +24,7 @@ import {
   type Visit,
   type Page,
 } from "./api";
-import { Knowledge, Workflow, Tests } from "./agents";
+import { Knowledge, Diagnostics, Tests } from "./agents";
 import { Overview, Customers, Review, Schedule, Waiting } from "./visits";
 import { Simulator } from "./Simulator";
 import "@fontsource-variable/inter";
@@ -36,13 +36,14 @@ const pages = {
   "call-simulator": ["Call simulator", PhoneCall],
   schedule: ["Schedule", CalendarDays],
   "human-review": ["Human review", Inbox],
-  "agent-workflow": ["Agent workflow", Flow],
   "knowledge-base": ["Knowledge base", BookOpen],
+  diagnostics: ["Diagnostics", Flow],
   "test-center": ["Test center", FlaskConical],
 } as const;
 const routes = Object.keys(pages) as Page[];
 function currentPage(): Page {
   const route = location.hash.slice(1) as Page;
+  if (location.hash === "#agent-workflow") return "diagnostics";
   return routes.includes(route) ? route : "overview";
 }
 
@@ -55,7 +56,8 @@ function App() {
   const [drawer, setDrawer] = useState(false);
   const [filter, setFilter] = useState("All");
   const [actions, setActions] = useState<(Turn | Resolution)[]>([]);
-  const [retry, setRetry] = useState<Turn | Resolution>();
+  const [retry, setRetry] = useState<Turn>();
+  const [sessionId, setSessionId] = useState(0);
 
   async function load() {
     setBusy(true);
@@ -63,7 +65,9 @@ function App() {
       setError("");
       setBoard(await api<Board>("board"));
       setActions([]);
+      setSessionId((id) => id + 1);
       select(1);
+      setFilter("All");
       setRetry(undefined);
     } catch (err) {
       setError((err as Error).message);
@@ -81,9 +85,13 @@ function App() {
     function close(event: KeyboardEvent) {
       if (event.key === "Escape") setDrawer(false);
     }
+    const desktop = window.matchMedia("(min-width: 1001px)");
+    const closeDrawer = () => setDrawer(false);
+    desktop.addEventListener("change", closeDrawer);
     window.addEventListener("hashchange", navigate);
     window.addEventListener("keydown", close);
     return () => {
+      desktop.removeEventListener("change", closeDrawer);
       window.removeEventListener("hashchange", navigate);
       window.removeEventListener("keydown", close);
     };
@@ -97,7 +105,9 @@ function App() {
     try {
       if (board.isolated) {
         if (actions.length >= 32)
-          throw Error("Session full. Reset the demo to start a new session.");
+          throw Error(
+            "You’ve reached the demo limit. Reset the demo to start a new session.",
+          );
         const next = [...actions, action];
         setBoard(await api<Board>("session", { actions: next }));
         setActions(next);
@@ -151,12 +161,13 @@ function App() {
             const [name, Icon] = pages[route];
             return (
               <div key={route}>
-                {route === "agent-workflow" && <small>Agent tools</small>}
+                {route === "diagnostics" && <small>Developer</small>}
                 <button
                   className={page === route ? "selected" : ""}
                   aria-current={page === route ? "page" : undefined}
                   onClick={() => {
-                    if (route === "customers") setFilter("All");
+                    if (route === "customers" && page !== "customers")
+                      setFilter("All");
                     go(route);
                     setDrawer(false);
                   }}
@@ -179,7 +190,7 @@ function App() {
           onClick={() => setDrawer(false)}
         />
       )}
-      <main>
+      <main inert={drawer}>
         <div className="top">
           <button
             className="mobile icon"
@@ -194,21 +205,22 @@ function App() {
           {board && (
             <>
               <span className="live">
-                {board.isolated ? "Isolated demo" : "Persistent workspace"}
+                {board.isolated ? "Demo session" : "Saved visits"}
               </span>
               <button
-                className="icon"
+                className="soft reset"
                 aria-label={resetLabel}
                 title={resetLabel}
                 disabled={busy}
                 onClick={() => void load()}
               >
-                <RefreshCw size={16} />
+                <RefreshCw size={15} />
+                <span>{board.isolated ? "Reset demo" : "Refresh"}</span>
               </button>
             </>
           )}
         </div>
-        <article>
+        <article key={sessionId}>
           {error && (
             <div className="notice" role="alert">
               {error}
@@ -219,7 +231,7 @@ function App() {
               )}
               {retry && (
                 <button className="link" onClick={() => void act(retry)}>
-                  Retry same request
+                  Try again
                 </button>
               )}
             </div>
@@ -258,6 +270,10 @@ function App() {
                     key={visit.id}
                     visit={visit}
                     visits={board.visits}
+                    technician={
+                      board.technicians.find((t) => t.id === visit.tech_id)
+                        ?.name
+                    }
                     events={board.events.filter(
                       (event) => event.turn.visit_id === visit.id,
                     )}
@@ -277,7 +293,9 @@ function App() {
               {page === "human-review" && (
                 <Review board={board} act={act} busy={busy} />
               )}
-              {page === "agent-workflow" && <Workflow events={board.events} />}
+              {page === "diagnostics" && (
+                <Diagnostics events={board.events} visits={board.visits} />
+              )}
               {page === "knowledge-base" && <Knowledge />}
               {page === "test-center" && <Tests />}
             </>

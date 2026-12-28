@@ -1,18 +1,14 @@
 import { useEffect, useState } from "react";
-import { Search, Play, Check, ChevronRight, AudioLines } from "lucide-react";
-import { api, title } from "./api";
-import type { Source, Case, Result } from "./api";
+import { Search, Play, Check, ChevronRight, CodeXml } from "lucide-react";
+import { api, go, title } from "./api";
+import type { Source, Case, Result, Visit } from "./api";
+import { Transcript } from "./Transcript";
 
-export function Sources({ items }: { items?: Source[] }) {
+function Sources({ items }: { items: Source[] }) {
   return (
     <>
-      {items?.map((s) => (
+      {items.map((s) => (
         <div className="source" key={s.id}>
-          <small>
-            {s.id}{" "}
-            {s.score !== undefined &&
-              " · " + Math.round(s.score * 100) + "% similarity"}
-          </small>
           <h3>{s.title}</h3>
           <p>{s.answer}</p>
         </div>
@@ -20,25 +16,7 @@ export function Sources({ items }: { items?: Source[] }) {
     </>
   );
 }
-export function Transcript({ events }: { events: Result[] }) {
-  return (
-    <div className="thread">
-      {events.map((r) => (
-        <div key={r.turn.event_id}>
-          <div className="customer">{r.turn.text || title(r.turn.kind)}</div>
-          <div className="reply">
-            <b>
-              <AudioLines size={15} /> Shramii
-            </b>
-            {r.message}
-            <Sources items={r.sources} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-export function Logs({ r }: { r: Result }) {
+function Logs({ r }: { r: Result }) {
   return (
     <div className="logs">
       {r.logs.map((l) => (
@@ -55,7 +33,13 @@ export function Logs({ r }: { r: Result }) {
     </div>
   );
 }
-export function Workflow({ events }: { events: Result[] }) {
+export function Diagnostics({
+  events,
+  visits,
+}: {
+  events: Result[];
+  visits: Visit[];
+}) {
   const [graph, setGraph] = useState<{
       nodes: { id: string }[];
       edges: { source: string; target: string }[];
@@ -68,56 +52,79 @@ export function Workflow({ events }: { events: Result[] }) {
       .catch((e) => err(e.message));
   }, []);
   const r = events.find((e) => e.turn.event_id === id) ?? events.at(-1);
+  const byId = new Map(visits.map((v) => [v.id, v.name]));
   return (
-    <div className="two">
-      <section className="panel stack">
-        <h2>Graph routes</h2>
-        <p>{error || "Highlighted nodes ran during the selected turn."}</p>
-        {graph.nodes
-          .filter((node) => !node.id.startsWith("__"))
-          .map(({ id: n }, i) => (
-            <div
-              className={
-                "node " + (r?.logs.some((l) => l.node === n) ? "ran" : "")
-              }
-              key={n}
-            >
-              <b>
-                {i + 1} · {title(n)}
-              </b>
-              <ChevronRight size={16} />
-              <p>
-                {graph.edges
-                  .filter((e) => e.source === n)
-                  .map((e) => title(e.target.replaceAll("_", "")))
-                  .join(" / ")}
-              </p>
-            </div>
-          ))}
-      </section>
-      <section className="panel stack">
-        <h2>Execution log</h2>
+    <div className="stack big">
+      {r && (
+        <div className="panel turn-picker">
+          <label htmlFor="turn">Call history</label>
+          <select
+            id="turn"
+            aria-label="Choose turn"
+            value={r.turn.event_id}
+            onChange={(e) => pick(e.target.value)}
+          >
+            {[...events].reverse().map((item, i) => (
+              <option key={item.turn.event_id} value={item.turn.event_id}>
+                {events.length - i}. {byId.get(item.turn.visit_id)} ·{" "}
+                {title(item.action)} · {item.turn.text || title(item.turn.kind)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div className="two">
+        <section className="panel stack">
+          <h2>Agent workflow</h2>
+          {error ? (
+            <p role="alert">{error}</p>
+          ) : (
+            r && <p>Highlighted steps ran for this reply.</p>
+          )}
+          {graph.nodes
+            .filter((node) => !node.id.startsWith("__"))
+            .map(({ id }) => (
+              <div
+                className={
+                  "node " + (r?.logs.some((l) => l.node === id) ? "ran" : "")
+                }
+                key={id}
+              >
+                <b>{title(id)}</b>
+                <ChevronRight size={16} />
+                <p>
+                  {graph.edges
+                    .filter((edge) => edge.source === id)
+                    .map((edge) => title(edge.target.replaceAll("_", "")))
+                    .join(" / ")}
+                </p>
+              </div>
+            ))}
+        </section>
         {r ? (
-          <>
-            <select
-              aria-label="Choose turn"
-              value={r.turn.event_id}
-              onChange={(e) => pick(e.target.value)}
-            >
-              {[...events].reverse().map((e) => (
-                <option key={e.turn.event_id} value={e.turn.event_id}>
-                  #{e.turn.visit_id} · {e.turn.text || title(e.turn.kind)} ·{" "}
-                  {title(e.action)}
-                </option>
-              ))}
-            </select>
+          <section className="panel stack">
+            <h2>Execution log</h2>
             <p>{r.reason}</p>
             <Logs r={r} />
-          </>
+          </section>
         ) : (
-          <p>Run a call to inspect its execution path.</p>
+          <div className="panel empty">
+            <h3>No calls to inspect</h3>
+            <p>Make a call to see its route and decision.</p>
+            <button className="link" onClick={() => go("call-simulator")}>
+              Open call simulator <ChevronRight size={15} />
+            </button>
+          </div>
         )}
-      </section>
+      </div>
+      {r && (
+        <details className="panel structured">
+          <summary>
+            <CodeXml size={16} /> Structured JSON
+          </summary>
+          <pre>{JSON.stringify(r, null, 2)}</pre>
+        </details>
+      )}
     </div>
   );
 }
@@ -159,7 +166,7 @@ export function Knowledge() {
         <input
           maxLength={150}
           aria-label="Policy search"
-          placeholder="Ask about inspection fees, service hours or cancellation…"
+          placeholder="Search service policies"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -183,11 +190,12 @@ export function Knowledge() {
       {error && <p role="alert">{error}</p>}
       {data.handoff && (
         <div className="notice">
-          No verified answer. A call would route to human review.
+          We couldn’t verify an answer. A coordinator can help with this
+          question.
         </div>
       )}
       <div className="two kb">
-        <Sources items={data.sources} />
+        <Sources items={data.handoff ? [] : data.sources} />
       </div>
     </>
   );
@@ -219,7 +227,14 @@ export function Tests() {
   return (
     <section className="panel">
       <header>
-        <h2>{data.filter((r) => r.passed).length} / 8 passed</h2>
+        <h2>
+          {data.some((row) => row.events)
+            ? data.filter((row) => row.passed).length +
+              " / " +
+              data.length +
+              " passed"
+            : "Call scenarios"}
+        </h2>
         <button
           className="primary"
           disabled={busy || !data.length}
@@ -236,7 +251,7 @@ export function Tests() {
             <b>
               {r.id}. {r.name}
             </b>
-            <p>Expected · {r.expected}</p>
+            <p>Expected · {title(r.expected)}</p>
             <span
               className={
                 "tag " +
@@ -247,7 +262,7 @@ export function Tests() {
                     : "review")
               }
             >
-              {r.actual ? "Actual · " + r.actual : "Not run"}
+              {r.actual ? "Actual · " + title(r.actual) : "Not run"}
             </span>
             <button className="soft" disabled={busy} onClick={() => run(r.id)}>
               Run
@@ -255,7 +270,7 @@ export function Tests() {
           </div>
           {r.events && (
             <details>
-              <summary>Transcript &amp; execution log</summary>
+              <summary>View scenario details</summary>
               <Transcript events={r.events} />
 
               {r.events.map((event) => (

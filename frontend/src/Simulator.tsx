@@ -5,21 +5,38 @@ import {
   Send,
   Mic,
   Volume2,
-  AudioLines,
+  Square,
+  CalendarDays,
+  UserRound,
+  MapPin,
+  Grip,
+  MessagesSquare,
+  ArrowRight,
 } from "lucide-react";
-import { day, hour, title, type Result, type Visit, type Turn } from "./api";
-import { Transcript } from "./agents";
+import {
+  day,
+  hour,
+  title,
+  go,
+  initials,
+  type Result,
+  type Visit,
+  type Turn,
+} from "./api";
+import { Transcript } from "./Transcript";
+
 type SpeechInput = {
   lang: string;
   start: () => void;
   abort: () => void;
   onresult: (e: { results: { transcript: string }[][] }) => void;
-  onerror: () => void;
+  onerror: (event: { error: string }) => void;
   onend: () => void;
 };
 export function Simulator({
   visit,
   visits,
+  technician,
   events,
   select,
   act,
@@ -27,18 +44,21 @@ export function Simulator({
 }: {
   visit: Visit;
   visits: Visit[];
+  technician?: string;
   events: Result[];
   select: (n: number) => void;
   act: (t: Turn) => Promise<boolean>;
   busy: boolean;
 }) {
-  const [text, setText] = useState(""),
-    [lang, setLanguage] = useState("en-IN"),
-    [speech, setSpeechStatus] = useState(""),
-    [listening, setListening] = useState(false);
+  const [text, setText] = useState("");
+  const [lang, setLanguage] = useState("en-IN");
+  const [speech, setSpeechStatus] = useState("");
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
   const active = useRef<SpeechInput | null>(null);
-  const latest = events.at(-1),
-    box = useRef<HTMLDivElement>(null);
+  const latest = events.at(-1);
+  const box = useRef<HTMLDivElement>(null);
   const speechWindow = window as unknown as Record<
     string,
     new () => SpeechInput
@@ -47,9 +67,24 @@ export function Simulator({
     speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
   const blocked =
     visit.do_not_call || ["cancelled", "review"].includes(visit.status);
+  const canPlay =
+    latest &&
+    latest.turn.kind !== "no_answer" &&
+    latest.action !== "blocked" &&
+    "speechSynthesis" in window &&
+    "SpeechSynthesisUtterance" in window;
+
   useEffect(() => {
-    if (box.current) box.current.scrollTop = box.current.scrollHeight;
-  }, [events.length]);
+    const pane = box.current;
+    if (!pane) return;
+    const showLatest = () => {
+      pane.scrollTop = pane.scrollHeight;
+    };
+    showLatest();
+    const observer = new ResizeObserver(showLatest);
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [latest?.turn.event_id, busy]);
   useEffect(
     () => () => {
       active.current?.abort();
@@ -57,8 +92,35 @@ export function Simulator({
     },
     [],
   );
-  const send = async (kind: Turn["kind"], value = "") => {
-    if (busy) return;
+
+  function stopAudio() {
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }
+  function play() {
+    stopAudio();
+    if (!canPlay || speaking) return;
+    setSpeechStatus("");
+    const speech = window.speechSynthesis;
+    const words = new SpeechSynthesisUtterance(latest.message);
+    const voices = speech.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
+    const voice = voices.find((v) => v.lang === "en-IN") ?? voices[0];
+    if (voice) words.voice = voice;
+    words.lang = voice?.lang ?? "en-IN";
+    words.onend = () => setSpeaking(false);
+    words.onerror = (e) => {
+      setSpeaking(false);
+      if (!["canceled", "interrupted"].includes(e.error))
+        setSpeechStatus("English playback is unavailable on this device.");
+    };
+    setSpeaking(true);
+    speech.speak(words);
+  }
+
+  async function send(kind: Turn["kind"], value = "") {
+    if (busy || listening) return;
+    stopAudio();
+    setSpeechStatus("");
     if (
       await act({
         kind,
@@ -66,188 +128,237 @@ export function Simulator({
         text: value,
         event_id: crypto.randomUUID(),
       })
-    )
-      setText("");
-  };
+    ) {
+      if (kind === "text") setText("");
+      setKeysOpen(
+        kind === "start" ||
+          (kind === "key" && !["1", "2", "3"].includes(value)),
+      );
+    }
+  }
   function record() {
     if (listening) {
       active.current?.abort();
       return;
     }
+    stopAudio();
     try {
       const rec = new Recognition();
       active.current = rec;
       rec.lang = lang;
-      rec.onresult = (e) => setText(e.results[0][0].transcript);
-      rec.onerror = () =>
-        setSpeechStatus("Microphone unavailable. Type a reply below.");
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        if (transcript.length > 500)
+          setSpeechStatus(
+            "That reply is too long. Please try a shorter message.",
+          );
+        else setText(transcript);
+      };
+      rec.onerror = (e) => {
+        if (e.error !== "aborted")
+          setSpeechStatus(
+            "We couldn’t hear you. Check your microphone or type your reply.",
+          );
+        setListening(false);
+      };
       rec.onend = () => setListening(false);
       rec.start();
       setListening(true);
       setSpeechStatus("");
     } catch {
-      setSpeechStatus("Speech input unavailable. Type a reply.");
+      setSpeechStatus("Voice input is unavailable. Please type your reply.");
     }
   }
   return (
-    <div className="sim grid gap-5">
-      <section className="panel stack">
-        <label htmlFor="caller">Customer</label>
-        <select
-          id="caller"
-          disabled={busy}
-          value={visit.id}
-          onChange={(e) => select(+e.target.value)}
-        >
-          {visits.map((x) => (
-            <option value={x.id} key={x.id}>
-              {x.name} · #{x.id}
-            </option>
-          ))}
-        </select>
-        <p>
-          {day(visit.day)} · {hour(visit.slot)} IST
-        </p>
-        <span className={"tag " + visit.status}>
-          {visit.do_not_call ? "Do not call" : title(visit.status)}
-        </span>
-        <button
-          className="primary"
-          disabled={busy || blocked}
-          onClick={() => send("start")}
-        >
-          <Phone size={16} /> Start call
-        </button>
-        <div className="keys">
-          {"123456789*0#".split("").map((k) => (
-            <button
-              key={k}
-              disabled={busy || blocked}
-              onClick={() => send("key", k)}
-            >
-              {k}
-              <small>{["", "Confirm", "Cancel", "Move"][+k] || ""}</small>
-            </button>
-          ))}
+    <div className="sim">
+      <section className="panel controls" aria-label="Call controls">
+        <div className="row visit-select">
+          <span className="avatar">{initials(visit.name)}</span>
+          <select
+            id="caller"
+            aria-label="Customer"
+            disabled={busy || listening}
+            value={visit.id}
+            onChange={(e) => select(Number(e.target.value))}
+          >
+            {visits.map((v) => (
+              <option value={v.id} key={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
         </div>
-        <button
-          className="soft"
-          disabled={busy || blocked}
-          onClick={() => send("no_answer")}
-        >
-          <PhoneMissed size={16} /> No answer · {visit.attempts}/3
-        </button>
-        {blocked && <p>Automated calls paused.</p>}
+        <div className="booking-info">
+          <div className="row between">
+            <span>
+              <MapPin size={15} />
+              {visit.area}
+            </span>
+            <span className={"tag " + visit.status}>{title(visit.status)}</span>
+          </div>
+          {visit.day && visit.slot !== null && (
+            <span>
+              <CalendarDays size={15} />
+              {day(visit.day)} · {hour(visit.slot)}–{hour(visit.slot + 2)} IST
+            </span>
+          )}
+          {technician && (
+            <span>
+              <UserRound size={15} />
+              {technician}
+            </span>
+          )}
+        </div>
+        <div className="call-actions">
+          <button
+            className="primary"
+            disabled={busy || blocked || listening}
+            onClick={() => send("start")}
+          >
+            <Phone size={16} />
+            Start call
+          </button>
+          <button
+            className="soft"
+            disabled={busy || blocked || listening}
+            onClick={() => send("no_answer")}
+          >
+            <PhoneMissed size={16} />
+            No answer <span>{visit.attempts}/3</span>
+          </button>
+          <button
+            className="icon keys-toggle"
+            aria-label="Keypad"
+            aria-expanded={keysOpen}
+            aria-controls="keypad"
+            disabled={blocked}
+            onClick={() => setKeysOpen(!keysOpen)}
+          >
+            <Grip size={19} />
+          </button>
+        </div>
+        {!blocked && (
+          <div className={keysOpen ? "keys expanded" : "keys"} id="keypad">
+            {"123456789*0#".split("").map((k) => (
+              <button
+                key={k}
+                disabled={busy || listening}
+                onClick={() => send("key", k)}
+              >
+                {k}
+                {["1", "2", "3"].includes(k) && (
+                  <small>
+                    {["", "Confirm", "Cancel", "Reschedule"][Number(k)]}
+                  </small>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+        {blocked && (
+          <div className="call-pause">
+            <p>
+              {visit.do_not_call
+                ? "This customer has opted out of automated calls."
+                : visit.status === "cancelled"
+                  ? "This visit was cancelled."
+                  : "Calls are paused until a coordinator reviews this visit."}
+            </p>
+            {visit.status === "review" && (
+              <button className="link" onClick={() => go("human-review")}>
+                Open human review <ArrowRight size={15} />
+              </button>
+            )}
+          </div>
+        )}
       </section>
-      <section className="panel chat">
+      <section className="panel chat" aria-label="Conversation">
         <header>
           <h2>Conversation</h2>
-          {Recognition && (
-            <select
-              aria-label="Speech language"
-              value={lang}
-              onChange={(e) => setLanguage(e.target.value)}
+          {canPlay && (
+            <button
+              className="link"
+              disabled={listening || busy}
+              onClick={play}
             >
-              <option value="en-IN">English</option>
-              <option value="hi-IN">हिन्दी</option>
-            </select>
+              {speaking ? <Square size={14} /> : <Volume2 size={16} />}
+              {speaking ? "Stop playback" : "Read last reply"}
+            </button>
           )}
         </header>
-        <div aria-live="polite" className="chatbody" ref={box}>
+        <div role="log" aria-live="polite" className="chatbody" ref={box}>
           {events.length ? (
-            <Transcript events={events} />
+            <Transcript events={events} customer={visit.name} />
           ) : (
             <div className="empty">
-              <AudioLines size={36} />
-              <h3>Ready for a simulated call</h3>
+              <MessagesSquare size={32} strokeWidth={1.6} />
+              <h3>
+                {blocked
+                  ? "No conversation history"
+                  : "Ready to call " + visit.name.split(" ")[0] + "?"}
+              </h3>
               <p>
-                Start the call or enter a customer reply. Use fictional details
-                only.
+                {blocked
+                  ? "There are no messages for this visit."
+                  : "Start a call or type a customer reply below."}
               </p>
             </div>
           )}
+          {busy && <p className="processing">Updating conversation…</p>}
         </div>
-        {latest && "speechSynthesis" in window && (
-          <button
-            className="link"
-            onClick={() => {
-              window.speechSynthesis.cancel();
-              window.speechSynthesis.speak(
-                new SpeechSynthesisUtterance(latest.message),
-              );
-            }}
-          >
-            <Volume2 size={16} /> Read last reply
-          </button>
+        {speech && (
+          <p role="status" className="speech-status">
+            {speech}
+          </p>
         )}
-        {speech && <p role="status">{speech}</p>}
         <form
-          className="row composer"
+          className="composer"
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim()) send("text", text.trim());
+            if (text.trim()) void send("text", text);
           }}
         >
           <input
             aria-label="Customer reply"
-            disabled={busy}
+            disabled={busy || listening}
             maxLength={500}
             value={text}
-            placeholder="English, Hindi or Hinglish…"
+            placeholder={listening ? "Listening…" : "Type a customer reply…"}
             onChange={(e) => setText(e.target.value)}
           />
           {Recognition && (
-            <button
-              type="button"
-              title="Voice input"
-              aria-label="Voice input"
-              disabled={busy}
-              className="icon"
-              onClick={record}
-            >
-              {listening ? "Stop" : <Mic size={17} />}
-            </button>
+            <>
+              <select
+                aria-label="Microphone language"
+                title="Microphone language"
+                disabled={listening || busy}
+                value={lang}
+                onChange={(e) => setLanguage(e.target.value)}
+              >
+                <option value="en-IN">English</option>
+                <option value="hi-IN">Hindi</option>
+              </select>
+              <button
+                type="button"
+                title={listening ? "Stop recording" : "Voice input"}
+                aria-label={listening ? "Stop recording" : "Voice input"}
+                aria-pressed={listening}
+                disabled={busy}
+                className="icon"
+                onClick={record}
+              >
+                {listening ? <Square size={16} /> : <Mic size={18} />}
+              </button>
+            </>
           )}
           <button
             className="primary"
             aria-label="Send reply"
-            disabled={busy || !text.trim()}
+            disabled={busy || listening || !text.trim()}
           >
             <Send size={17} />
           </button>
         </form>
-      </section>
-      <section className="panel stack evidence">
-        <h2>Turn details</h2>
-        {latest ? (
-          <>
-            <span
-              className={"tag " + (latest.handoff ? "review" : latest.action)}
-            >
-              {title(latest.action)}
-            </span>
-            <p>{latest.reason}</p>
-            <h3>Workflow · {title(latest.logs.at(-1)!.node)}</h3>
-            <div className="steps">
-              {latest.logs.map((l) => (
-                <span key={l.node}>{title(l.node)}</span>
-              ))}
-            </div>
-            <h3>Structured output</h3>
-            <pre>
-              {JSON.stringify(
-                latest.details ?? {
-                  action: latest.action,
-                  sources: latest.sources ?? [],
-                },
-                null,
-                2,
-              )}
-            </pre>
-          </>
-        ) : (
-          <p>Waiting for a response.</p>
-        )}
       </section>
     </div>
   );

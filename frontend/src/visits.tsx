@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ArrowUpRight,
-  ArrowRight,
   ChevronRight,
   Phone,
   PhoneCall,
@@ -9,6 +8,7 @@ import {
 } from "lucide-react";
 import {
   go,
+  activity,
   day,
   hour,
   initials,
@@ -17,7 +17,7 @@ import {
   type Visit,
   type Resolution,
 } from "./api";
-import { Transcript } from "./agents";
+import { Transcript } from "./Transcript";
 type Props = { board: Board; open: (visit: Visit) => void };
 function Badge({ visit }: { visit: Visit }) {
   return <span className={"tag " + visit.status}>{title(visit.status)}</span>;
@@ -126,7 +126,7 @@ export function Waiting({ board }: { board: Board }) {
         <h2>
           Waiting list <span className="count">{board.waiting.length}</span>
         </h2>
-        <small>First eligible</small>
+        <small>In queue order</small>
       </header>
       {board.waiting.length ? (
         board.waiting.map((entry, i) => (
@@ -138,7 +138,7 @@ export function Waiting({ board }: { board: Board }) {
           </div>
         ))
       ) : (
-        <p className="p-5">All waiting customers allocated.</p>
+        <p className="p-5">No customers are waiting.</p>
       )}
     </section>
   );
@@ -150,6 +150,7 @@ export function Overview({
 }: Props & { filterVisits: (filter: string) => void }) {
   const count = (s: string) =>
     board.visits.filter((visit) => visit.status === s).length;
+  const byVisit = new Map(board.visits.map((v) => [v.id, v]));
   const unresolved = board.reviews.filter((r) => !r.resolution);
   const metrics = [
     { name: "Bookings", value: board.visits.length, filter: "All" },
@@ -184,9 +185,6 @@ export function Overview({
         <section className="panel">
           <header>
             <h2>Call activity</h2>
-            <button className="link" onClick={() => go("agent-workflow")}>
-              Workflow <ArrowUpRight size={15} />
-            </button>
           </header>
           {board.events.length ? (
             [...board.events]
@@ -196,22 +194,11 @@ export function Overview({
                 <button
                   key={e.turn.event_id}
                   className="listrow"
-                  onClick={() =>
-                    open(
-                      board.visits.find(
-                        (visit) => visit.id === e.turn.visit_id,
-                      )!,
-                    )
-                  }
+                  onClick={() => open(byVisit.get(e.turn.visit_id)!)}
                 >
                   <Phone size={15} />
-                  <b>
-                    {
-                      board.visits.find((visit) => visit.id === e.turn.visit_id)
-                        ?.name
-                    }
-                  </b>
-                  <span>{title(e.action)}</span>
+                  <b>{byVisit.get(e.turn.visit_id)?.name}</b>
+                  <span>{activity(e.action)}</span>
                   <ChevronRight size={14} />
                 </button>
               ))
@@ -219,9 +206,7 @@ export function Overview({
             <div className="empty">
               <PhoneCall size={25} />
               <h3>No calls yet</h3>
-              <button className="link" onClick={() => go("call-simulator")}>
-                Simulate the first call <ArrowRight size={15} />
-              </button>
+              <p>Recent calls will appear here.</p>
             </div>
           )}
         </section>
@@ -290,7 +275,9 @@ export function Customers({
             </div>
           </div>
           <span>
-            {day(visit.day)} · {hour(visit.slot)}
+            {visit.day
+              ? day(visit.day) + " · " + hour(visit.slot)
+              : "No upcoming visit"}
           </span>
           <Badge visit={visit} />
           <p>
@@ -319,6 +306,7 @@ export function Review({
   busy: boolean;
 }) {
   const [showResolved, setShowResolved] = useState(false);
+  const byVisit = new Map(board.visits.map((v) => [v.id, v.name]));
   const rows = board.reviews
     .filter((review) => !!review.resolution === showResolved)
     .sort((left, right) => Number(right.urgent) - Number(left.urgent));
@@ -328,6 +316,7 @@ export function Review({
         {["Open", "Resolved"].map((x, i) => (
           <button
             key={x}
+            aria-pressed={showResolved === !!i}
             className={showResolved === !!i ? "primary" : "soft"}
             onClick={() => setShowResolved(!!i)}
           >
@@ -343,15 +332,16 @@ export function Review({
       )}
       <div className="two">
         {rows.map((review) => (
-          <section className="panel stack" key={review.event_id}>
+          <section className="panel stack review-case" key={review.event_id}>
             <h2>
-              {board.visits.find((visit) => visit.id === review.visit_id)?.name}{" "}
+              {byVisit.get(review.visit_id)}{" "}
               <span className={"tag " + (review.urgent ? "review" : "pending")}>
                 {review.urgent ? "Urgent" : "Review"}
               </span>
             </h2>
             <p>{review.reason}</p>
             <Transcript
+              customer={byVisit.get(review.visit_id)}
               events={board.events
                 .slice(
                   0,

@@ -81,10 +81,21 @@ export async function api<T>(path: string, payload?: unknown): Promise<T> {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         },
-  );
+  ).catch(() => {
+    throw Error("We couldn’t connect. Check your connection and try again.");
+  });
   const data = await r.json().catch(() => null);
-  if (!r.ok || !data)
-    throw Error(data?.detail || "Service unavailable. Try again.");
+  if (!r.ok || !data) {
+    const messages: Record<number, string> = {
+      403: "You don’t have permission to make this change.",
+      404: "We couldn’t find that visit. Refresh the page and try again.",
+      409: "This booking or review has changed. Refresh the page to see the latest details.",
+      422: "Check the details you entered and try again.",
+    };
+    throw Error(
+      messages[r.status] ?? "The service is unavailable. Please try again.",
+    );
+  }
   return data;
 }
 export const hour = (h: number | null) =>
@@ -111,9 +122,29 @@ export type Page =
   | "call-simulator"
   | "schedule"
   | "human-review"
-  | "agent-workflow"
+  | "diagnostics"
   | "knowledge-base"
   | "test-center";
 export function go(page: Page) {
   location.hash = page;
+}
+const actionNames: Record<string, string> = {
+  menu: "Call started",
+  collect: "Details requested",
+  confirm: "Confirmed",
+  full: "Alternative offered",
+  blocked: "Call blocked",
+  opt_out: "Opted out",
+  invalid: "Invalid key",
+  retry: "No answer",
+  unknown: "Review requested",
+  answer: "Question answered",
+  contradiction: "Visit on hold",
+  urgent: "Urgent review",
+  clarify: "Clarification needed",
+  error: "Review requested",
+  review: "In review",
+};
+export function activity(action: string) {
+  return actionNames[action] ?? title(action);
 }
